@@ -6,6 +6,7 @@ import MedicationFormSheet from "@/components/sheets/MedicationFormSheet";
 import QuickLogSheet from "@/components/sheets/QuickLogSheet";
 import CheckinSheet from "@/components/sheets/CheckinSheet";
 import InstallPrompt from "@/components/InstallPrompt";
+import UpdatePrompt from "@/components/UpdatePrompt";
 
 function Shell() {
   const ui = useUI();
@@ -16,6 +17,7 @@ function Shell() {
       </main>
       <BottomTabBar onQuickAdd={ui.openQuickAdd} />
       <InstallPrompt />
+      <UpdatePrompt />
       <QuickAddSheet />
       <MedicationFormSheet />
       <QuickLogSheet />

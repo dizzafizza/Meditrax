@@ -3,6 +3,45 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-08-23 — The app works with no connection at all, and updates on your say-so
+
+### Fixed
+- **Offline never actually worked.** The service worker's offline path
+  fell back to `caches.match("/index.html")` — but nothing anywhere ever
+  wrote to that cache, so the lookup always missed and a launch without
+  signal got the browser's dinosaur instead of the app. On a phone, that
+  meant a medication tracker that was unusable exactly when you're on a
+  plane, on the subway, or somewhere with no bars.
+
+### Added
+- **Full offline support.** The app shell — HTML, the JS/CSS bundles, the
+  self-hosted fonts, every icon — is now precached the moment the worker
+  installs, read straight out of the build's own asset manifest so the list
+  can't drift out of date as bundles get rebuilt. Since all your data
+  already lives on the device, a cold launch with the network off gets you
+  the whole app: logging doses, the effects tracker with its curves, taper
+  plans, the knowledge base, the vacation planner, history, insights. Only
+  the AI assistant genuinely needs a connection.
+- **An offline indicator.** A small chip appears while you're disconnected,
+  so a feature that needs the network reads as "no signal right now"
+  instead of "broken".
+
+### Changed
+- **Updates now ask before they land.** A new version installs and
+  precaches in the background, then waits — it never swaps the running
+  app's assets out from under you, which previously risked losing whatever
+  you were part-way through typing. When one is ready, a small "Update
+  ready" banner offers a reload, and only then does the new version take
+  over. Ignore it and it activates on its own the next time you fully
+  close and reopen the app, exactly like any other installed app.
+- **The app checks for updates while it's open** — on focus, when it
+  becomes visible again, and hourly — because an installed PWA can stay
+  open for days without a navigation, and a fix that shipped shouldn't sit
+  unseen behind that.
+- The worker never touches cross-origin requests, so the assistant always
+  talks to the live network, and never caches `sw.js` or the asset
+  manifest, which is what lets the app notice its own updates at all.
+
 ## 2026-08-20 — The session headline dose now tracks the total, not the first dose
 
 ### Fixed
