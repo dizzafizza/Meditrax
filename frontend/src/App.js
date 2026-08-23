@@ -36,11 +36,8 @@ const queryClient = new QueryClient({
 
 function App() {
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
-    }
+    // Service-worker registration lives in UpdatePrompt (see lib/swUpdate.js)
+    // so registration and the update handshake stay in one place.
     // Schedule local (on-device) reminders while the app is open / installed,
     // and check whether a scheduled AI digest is due (see lib/digest.js).
     const run = () => { scheduleAllReminders().catch(() => {}); maybeRunDigest().catch(() => {}); };
