@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getMedications, getCyclic, createCyclic, deleteCyclic } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { RefreshCw, Plus, X, Trash2 } from "lucide-react";
 
 const PRESETS = {

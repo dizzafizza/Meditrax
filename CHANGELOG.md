@@ -3,6 +3,20 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2027-01-01 — Lint, tests, and the production build now gate every change
+
+### Added
+- **Standalone ESLint for the frontend.** `yarn lint` runs ESLint 9 with React,
+  React Hooks, and jsx-a11y rules. Pull requests run lint, the Jest suite, and
+  the production build in GitHub Actions.
+- **The Pages deploy now fails closed.** `.github/workflows/deploy-pages.yml`
+  runs lint and tests before building, and does not publish if either step fails.
+
+### Fixed
+- Cleared the unused variables, empty catches, unescaped JSX text, and
+  accessibility false positives that the new lint setup reported, without
+  changing app behaviour.
+
 ## 2026-08-23 — The app works with no connection at all, and updates on your say-so
 
 ### Fixed

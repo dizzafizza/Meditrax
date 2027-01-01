@@ -8,9 +8,9 @@ import { RiskBadge } from "@/components/RiskBadge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { getKnowledge, getKnowledgeCategories, autofillMedication } from "@/lib/api";
-import { CATEGORY_LABELS, riskTone, depTone } from "@/lib/format";
+import { CATEGORY_LABELS, depTone } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Search, BookOpen, Sparkles, ChevronRight } from "lucide-react";
+import { Search, Sparkles, ChevronRight } from "lucide-react";
 
 export default function KnowledgeBase() {
   const navigate = useNavigate();

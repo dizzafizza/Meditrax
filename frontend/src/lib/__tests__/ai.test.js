@@ -223,7 +223,6 @@ describe("sessionId", () => {
   test("persists the same id across calls, works without a global crypto (e.g. non-secure/test contexts)", () => {
     localStorage.removeItem("meditrax-ai-session");
     const realCrypto = global.crypto;
-    // eslint-disable-next-line no-global-assign
     delete global.crypto;
     const a = sessionId();
     const b = sessionId();

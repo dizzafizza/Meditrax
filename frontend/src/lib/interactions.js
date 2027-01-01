@@ -67,8 +67,6 @@ const STIMULANT_CLUSTER = new Set(["stimulant", "stimulant-fast", "empathogen"])
 // cardiovascular stimulant.
 const STIMULANT_SUBSTANCES = ["nicotine"];
 
-const inCluster = (cluster, catA, catB) => cluster.has(catA) && cluster.has(catB);
-
 const substanceText = (x) => `${x?.name || ""} ${x?.generic_name || ""}`.toLowerCase();
 const matchesAny = (item, list) => {
   const t = substanceText(item);

@@ -19,7 +19,7 @@ export function notifEnabledFlag() {
 
 export async function getRegistration() {
   if (!("serviceWorker" in navigator)) return null;
-  try { return await navigator.serviceWorker.ready; } catch (e) { return null; }
+  try { return await navigator.serviceWorker.ready; } catch { return null; }
 }
 
 export async function enablePush() {
@@ -59,10 +59,9 @@ export async function showLocalNotification(title, body, data = {}) {
   try {
     const reg = await getRegistration();
     if (reg && reg.showNotification) { await reg.showNotification(title, opts); return true; }
-    // eslint-disable-next-line no-new
     new Notification(title, opts);
     return true;
-  } catch (e) { return false; }
+  } catch { return false; }
 }
 
 export async function sendTestNotification(title = "Meditrax", body = "Test reminder — notifications are working!") {
@@ -100,7 +99,7 @@ export async function scheduleAllReminders() {
     [today, settings, reminders, meds] = await Promise.all([
       db.getToday(), db.getSettings(), db.getReminders(), db.getMedications(),
     ]);
-  } catch (e) { return 0; }
+  } catch { return 0; }
   const now = new Date();
   const HORIZON_MS = 16 * 60 * 60 * 1000; // setTimeout reliability window
   const leadMin = Math.max(0, Number(settings?.notifications?.lead_minutes) || 0);

@@ -25,7 +25,7 @@ import {
 } from "@/lib/capsuleCalc";
 import { CAPSULE } from "@/constants/testIds";
 import { cn } from "@/lib/utils";
-import { FlaskConical, Copy, PackagePlus, AlertTriangle, ShieldAlert, Pill } from "lucide-react";
+import { Copy, PackagePlus, AlertTriangle, ShieldAlert, Pill } from "lucide-react";
 
 const STORAGE_KEY = "meditrax:capsuleCalc";
 
@@ -232,7 +232,7 @@ export default function CapsuleCalculator() {
               {bagFillExceeds && (
                 <div className="mt-3 flex gap-2 items-start rounded-xl bg-amber-500/10 p-2.5 text-xs text-amber-700">
                   <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                  <span>{formatMass(bag.materialPerCapsuleMg)} won't fit a size {s.sizeKey} capsule ({formatMass(selectedCapacity)}). Use a larger capsule or split the dose.</span>
+                  <span>{formatMass(bag.materialPerCapsuleMg)} won&apos;t fit a size {s.sizeKey} capsule ({formatMass(selectedCapacity)}). Use a larger capsule or split the dose.</span>
                 </div>
               )}
 

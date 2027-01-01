@@ -5,7 +5,7 @@
 // worth discussing with your prescriber", framed via SAFETY_COPY everywhere
 // (UI, AI prompts, assistant tool results) so the language can't drift.
 import { localDateStr, addDaysStr, diffDays, timestampToLocalDate } from "./dates";
-import { logQuantity, doseQuantity } from "./predictor";
+import { logQuantity } from "./predictor";
 import { unifyMoodEntries, moodDailySeries, moodUsageCorrelation } from "./moodAnalytics";
 
 const CONSUMING = ["taken", "partial"];

@@ -137,12 +137,12 @@ export async function completeJSON({ config, tier = "light", system, user, tempe
     if (e?.name === "AbortError") throw e;
     throw new Error("Network error reaching OpenRouter. Check your connection.");
   }
-  if (!resp.ok) { let j = null; try { j = await resp.json(); } catch (e) { /* ignore */ } throw new Error(mapOpenRouterError(resp.status, j)); }
+  if (!resp.ok) { let j = null; try { j = await resp.json(); } catch { /* ignore */ } throw new Error(mapOpenRouterError(resp.status, j)); }
   const data = await resp.json();
   let text = data?.choices?.[0]?.message?.content || "";
   text = text.trim().replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```$/, "").trim();
   let parsed;
-  try { parsed = JSON.parse(text); } catch (e) { throw new Error("AI returned an unreadable response. Please try again."); }
+  try { parsed = JSON.parse(text); } catch { throw new Error("AI returned an unreadable response. Please try again."); }
   return { parsed, model: data?.model || model };
 }
 
@@ -163,7 +163,7 @@ export async function completeText({ config, tier = "standard", system, user, te
     if (e?.name === "AbortError") throw e;
     throw new Error("Network error reaching OpenRouter. Check your connection.");
   }
-  if (!resp.ok) { let j = null; try { j = await resp.json(); } catch (e) { /* ignore */ } throw new Error(mapOpenRouterError(resp.status, j)); }
+  if (!resp.ok) { let j = null; try { j = await resp.json(); } catch { /* ignore */ } throw new Error(mapOpenRouterError(resp.status, j)); }
   const data = await resp.json();
   const text = (data?.choices?.[0]?.message?.content || "").trim();
   if (!text) throw new Error("AI returned an empty response. Please try again.");
@@ -193,7 +193,7 @@ async function streamOnce({ apiKey, model, messages, tools, toolChoice, temperat
     throw new Error("Network error reaching OpenRouter. Check your connection.");
   }
   if (!resp.ok || !resp.body) {
-    let j = null; try { j = await resp.json(); } catch (e) { /* ignore */ }
+    let j = null; try { j = await resp.json(); } catch { /* ignore */ }
     throw new Error(mapOpenRouterError(resp.status, j));
   }
 
@@ -218,7 +218,7 @@ async function streamOnce({ apiKey, model, messages, tools, toolChoice, temperat
       const data = line.slice(5).trim();
       if (data === "[DONE]") { finishReason = finishReason || "stop"; continue; }
       let chunk;
-      try { chunk = JSON.parse(data); } catch (e) { continue; }
+      try { chunk = JSON.parse(data); } catch { continue; }
       if (chunk.error) {
         const code = Number(chunk.error.code);
         throw new Error(code ? mapOpenRouterError(code, { error: chunk.error }) : (chunk.error.message || "Streaming error"));
@@ -288,7 +288,7 @@ export async function runAssistantLoop({ config, messages, tools, executeTool, o
     for (const tc of toolCalls) {
       if (tc === askCall) continue; // handled after the loop, not run as a data tool
       let args = {};
-      try { args = tc.function.arguments ? JSON.parse(tc.function.arguments) : {}; } catch (e) { args = {}; }
+      try { args = tc.function.arguments ? JSON.parse(tc.function.arguments) : {}; } catch { args = {}; }
       onEvent?.({ type: "tool_start", name: tc.function.name, args });
       let result;
       try { result = await executeTool(tc.function.name, args); }
@@ -299,7 +299,7 @@ export async function runAssistantLoop({ config, messages, tools, executeTool, o
 
     if (askCall) {
       let args = {};
-      try { args = askCall.function.arguments ? JSON.parse(askCall.function.arguments) : {}; } catch (e) { args = {}; }
+      try { args = askCall.function.arguments ? JSON.parse(askCall.function.arguments) : {}; } catch { args = {}; }
       // Every tool_call on an assistant message needs a matching tool
       // result before the next assistant turn, per the API's own contract
       // -- there's no real result yet, so this is a placeholder that only
@@ -396,7 +396,7 @@ export async function testConnection(config) {
     method: "POST", headers: headers(apiKey),
     body: JSON.stringify({ model, messages: [{ role: "user", content: "Reply with the single word: OK" }], max_tokens: 5 }),
   });
-  if (!resp.ok) { let j = null; try { j = await resp.json(); } catch (e) { /* ignore */ } throw new Error(mapOpenRouterError(resp.status, j)); }
+  if (!resp.ok) { let j = null; try { j = await resp.json(); } catch { /* ignore */ } throw new Error(mapOpenRouterError(resp.status, j)); }
   const data = await resp.json();
   return data?.choices?.[0]?.message?.content || "OK";
 }

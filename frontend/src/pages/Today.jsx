@@ -15,7 +15,7 @@ import { ActiveEffectsSimple } from "@/components/ActiveEffects";
 import { getToday, getAnalytics, createLog, deleteLog, getLog, getCheckins, getActiveSubstances } from "@/lib/api";
 import { interactionsWith } from "@/lib/interactions";
 import { scheduleAllReminders } from "@/lib/push";
-import { greeting, fmtDate, fmtTime12, timeOfDay, doseLabel, depTone, riskTone } from "@/lib/format";
+import { greeting, fmtDate, fmtTime12, timeOfDay, doseLabel, depTone } from "@/lib/format";
 import { localDateStr } from "@/lib/dates";
 import { Check, SkipForward, Clock, Pill, Flame, AlertTriangle, ChevronRight, Sparkles, Plus, Smile } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export default function Today() {
     mutationFn: ({ _name, ...payload }) => createLog(payload),
     onSuccess: (log, vars) => {
       invalidate();
-      if (navigator.vibrate) try { navigator.vibrate(10); } catch {}
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch { /* ignore unsupported vibration */ }
       toast.success(vars.status === "taken" ? `${vars._name} marked taken` : `${vars._name} skipped`, {
         action: {
           label: "Undo",
@@ -75,7 +75,7 @@ export default function Today() {
       try {
         const log = await getLog(d.log_id);
         if (log) return ui.openEditLog(log, medLike);
-      } catch {}
+      } catch { /* fall through to the quick-log sheet */ }
     }
     ui.openQuickLog(medLike, d.scheduled_time, d.strength);
   };
