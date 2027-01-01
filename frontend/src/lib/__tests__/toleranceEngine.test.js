@@ -6,7 +6,7 @@ const daysAgo = (n) => now - n * DAY;
 
 describe("TOLERANCE_PARAMS", () => {
   test("every category has sane, boundable parameters", () => {
-    Object.entries(TOLERANCE_PARAMS).forEach(([category, p]) => {
+    Object.entries(TOLERANCE_PARAMS).forEach(([, p]) => {
       expect(p.formationDays).toBeGreaterThan(0);
       expect(p.decayDays).toBeGreaterThan(0);
       expect(p.maxDampening).toBeGreaterThan(0);

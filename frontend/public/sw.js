@@ -57,7 +57,7 @@ async function precacheAll() {
         if (typeof file === "string" && !file.endsWith(".map")) urls.add(file);
       }
     }
-  } catch (e) {
+  } catch {
     // No manifest (dev server, or a fetch failure) — CORE alone still gives
     // a bootable shell, so this is not fatal.
   }
@@ -69,7 +69,7 @@ async function precacheAll() {
       try {
         const res = await fetch(url, { cache: "no-store" });
         if (res && res.ok) await cache.put(url, res.clone());
-      } catch (e) { /* skip this entry */ }
+      } catch { /* skip this entry */ }
     })
   );
 }
@@ -107,7 +107,7 @@ async function handleNavigation(request) {
       cache.put("/index.html", fresh.clone());
     }
     return fresh;
-  } catch (e) {
+  } catch {
     const cache = await caches.open(PRECACHE);
     const shell = (await cache.match("/index.html")) || (await cache.match("/"));
     if (shell) return shell;
@@ -155,7 +155,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   let url;
-  try { url = new URL(request.url); } catch (e) { return; }
+  try { url = new URL(request.url); } catch { return; }
 
   // Cross-origin (the OpenRouter API, anything else) is never intercepted —
   // the assistant must always talk to the live network, and caching another
@@ -177,7 +177,7 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let data = { title: "Meditrax", body: "Time for your medication" };
-  try { if (event.data) data = { ...data, ...event.data.json() }; } catch (e) {}
+  try { if (event.data) data = { ...data, ...event.data.json() }; } catch { /* keep defaults */ }
   const options = {
     body: data.body,
     icon: data.icon || "/icon-192-v2.png",

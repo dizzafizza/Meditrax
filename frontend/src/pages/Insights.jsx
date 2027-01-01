@@ -35,7 +35,7 @@ export default function Insights() {
   const [range, setRange] = useState(30);
   const [tab, setTab] = useState("adherence");
 
-  const { data, isLoading } = useQuery({ queryKey: ["analytics", range], queryFn: () => getAnalytics(range) });
+  const { data } = useQuery({ queryKey: ["analytics", range], queryFn: () => getAnalytics(range) });
   const { data: meds = [] } = useQuery({ queryKey: ["medications"], queryFn: () => getMedications() });
   const { data: logs = [] } = useQuery({ queryKey: ["logs", "insights"], queryFn: () => getLogs({ limit: 1000 }) });
   const { data: checkins = [] } = useQuery({ queryKey: ["checkins"], queryFn: () => getCheckins({ limit: 500 }) });
@@ -243,7 +243,7 @@ function UsageFrequencyCard({ logs, meds }) {
   const trendColor = { up: "text-[hsl(var(--warning))]", down: "text-[hsl(var(--success))]", flat: "text-muted-foreground" };
   return (
     <div className="card-soft p-4" data-testid="usage-frequency-card">
-      <div className="flex items-center gap-2 mb-1"><RefreshCw className="h-4 w-4 text-primary" /><p className="font-semibold">How often you're using</p></div>
+      <div className="flex items-center gap-2 mb-1"><RefreshCw className="h-4 w-4 text-primary" /><p className="font-semibold">How often you&apos;re using</p></div>
       <p className="text-xs text-muted-foreground mb-3">Times taken recently. Frequency, not just dose, shapes tolerance and dependence.</p>
       <div className="space-y-3">
         {rows.map((r) => {

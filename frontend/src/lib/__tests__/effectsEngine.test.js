@@ -13,7 +13,7 @@ jest.mock("localforage", () => {
 
 import {
   defaultPkProfile, personalizedProfile, intensityAt, phaseAt, curveSeries,
-  observationsFromSession, updateModel, modelConfidence, fmtMins, modeledEffectiveness,
+  updateModel, modelConfidence, fmtMins, modeledEffectiveness,
   CATEGORY_PK, FORM_SPEED, SUBSTANCE_PK, substancePkFor, DOSE_RESPONSE, doseResponse,
   sessionDoseStack, stackedIntensityAt, stackChartEnd, stackedCurveSeries, doseWeightAt, doseIntensityAt,
   mealFactorsFor, isOralForm, MEAL_STATES,
@@ -705,7 +705,7 @@ describe("session lifecycle in localdb", () => {
 
     // A second redose with no specified amount falls back to the medication's
     // standard per-dose pill count (1), same as any other ad-hoc log.
-    const withSecond = await db.addEffectDose(s.id, {});
+    await db.addEffectDose(s.id, {});
     expect(await stockOf()).toBe(28);
     expect((await db.getLogs({ medication_id: med.id }))).toHaveLength(2);
 
@@ -727,9 +727,6 @@ describe("session lifecycle in localdb", () => {
 
   test("updateEffectSession edits start time and dose, re-deriving the profile", async () => {
     const med = await db.createMedication({ name: "EditFxMed", strength: 10, unit: "mg", category: "stimulant", form: "tablet", times: [], is_prn: true });
-    // Seed a model so dose scaling has a reference to work against.
-    let m = null;
-    m = (await import("../effectsEngine")).updateModel(m, { onset_min: 30, peak_min: 90, end_min: 240 }, 10, med);
     const s0 = await db.startEffectSession({ medication_id: med.id, dose: 10 });
     const earlier = new Date(Date.now() - 2 * 3600000).toISOString();
     const edited = await db.updateEffectSession(s0.id, { started_at: earlier, dose: 20 });

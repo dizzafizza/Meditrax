@@ -41,7 +41,7 @@ export default function TaperPlanner() {
       <div className="px-4 space-y-3">
         <div className="card-soft p-4 flex gap-3 items-start">
           <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-          <p className="text-sm text-muted-foreground">Tapering means reducing a dose gradually. The <span className="text-foreground font-medium">hyperbolic</span> method makes the smallest cuts at the lowest doses, which most guidelines recommend for benzodiazepines and antidepressants. Always taper under a clinician's guidance.</p>
+          <p className="text-sm text-muted-foreground">Tapering means reducing a dose gradually. The <span className="text-foreground font-medium">hyperbolic</span> method makes the smallest cuts at the lowest doses, which most guidelines recommend for benzodiazepines and antidepressants. Always taper under a clinician&apos;s guidance.</p>
         </div>
 
         {tapers.length === 0 ? (

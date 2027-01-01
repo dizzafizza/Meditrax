@@ -107,7 +107,7 @@ export async function maybeRunDigest() {
     const { text } = await runDigest({ config });
     await deliverDigest(text);
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

@@ -15,7 +15,7 @@ import { predictRunOut } from "@/lib/predictor";
 import { analyzeMedication, SAFETY_COPY } from "@/lib/behavior";
 import { ToleranceNote } from "@/components/ActiveEffects";
 import { doseLabel, FREQUENCY_LABELS, CATEGORY_LABELS, fmtTime12, fmtDate, riskTone, depTone, WEEKDAY_LABELS, relativeTime } from "@/lib/format";
-import { Pencil, Trash2, Clock, Package, Pill, TrendingDown, Minus, Plus, ClipboardList, ChevronRight, RefreshCw, Share2, ShieldAlert, History, Check, X, SkipForward, MinusCircle, Activity } from "lucide-react";
+import { Pencil, Trash2, Clock, Package, TrendingDown, Minus, Plus, ClipboardList, ChevronRight, RefreshCw, Share2, ShieldAlert, History, Check, X, SkipForward, MinusCircle, Activity } from "lucide-react";
 
 export default function MedicationDetail() {
   const { id } = useParams();

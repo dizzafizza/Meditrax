@@ -360,8 +360,6 @@ function SessionDetail({ session, now }) {
     () => (strong ? Array.from(new Set([0, 50, 100, targetYMax])).sort((a, b) => a - b) : [0, 25, 50, 75, 100]),
     [strong, targetYMax]
   );
-  const yGrid = yTicks.filter((v) => v > 0);
-
   // Where "0" sits on the time axis. With previous doses hidden the chart is
   // zoomed to the current dose alone, so measuring from session start would
   // label that dose's onset as (say) 6 h -- time that belongs to a curve
@@ -783,7 +781,7 @@ function SessionDetail({ session, now }) {
               <Button size="sm" className={`flex-1 rounded-xl ${redoseSafety.warnings.length ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}`} onClick={saveRedose} disabled={redose.isPending} data-testid="effect-redose-save">{redoseSafety.warnings.length ? "Add anyway" : "Add dose"}</Button>
               <Button size="sm" variant="secondary" className="flex-1 rounded-xl" onClick={() => setRedosing(false)}>Cancel</Button>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">The redose stacks onto whatever is still active — the curve sums both. Redosed sessions don't train your timing model, since the stacked timing isn't a clean single-dose reading.</p>
+            <p className="text-[10px] text-muted-foreground mt-2">The redose stacks onto whatever is still active — the curve sums both. Redosed sessions don&apos;t train your timing model, since the stacked timing isn&apos;t a clean single-dose reading.</p>
           </div>
         )}
       </div>
@@ -877,7 +875,7 @@ export function ToleranceNote({ tolerance, label = "Tolerance" }) {
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[hsl(var(--warning))]" />
             <p className="text-[11px] text-muted-foreground leading-snug">
               <span className="font-semibold text-[hsl(var(--warning))]">Tolerance may have faded — </span>
-              it's been {Math.round(daysSinceLast)} day{Math.round(daysSinceLast) === 1 ? "" : "s"} since your last dose, so your tolerance has dropped from about {peakPct}% to {pct}% of this substance's range. The amount you used to take could now hit stronger than you're used to — consider starting lower.
+              it&apos;s been {Math.round(daysSinceLast)} day{Math.round(daysSinceLast) === 1 ? "" : "s"} since your last dose, so your tolerance has dropped from about {peakPct}% to {pct}% of this substance&apos;s range. The amount you used to take could now hit stronger than you&apos;re used to — consider starting lower.
             </p>
           </div>
         </div>
@@ -901,7 +899,7 @@ export function ToleranceNote({ tolerance, label = "Tolerance" }) {
           </p>
           <p>
             <span className="font-medium text-foreground">What it does not change.</span>{" "}
-            Predicted effect and the effects curve are measured against your own usual dose, which already carries this same tolerance — so it cancels out there and a usual dose still reads 100%. Tolerance is shown separately here because it's the part that changes what a given amount is worth.
+            Predicted effect and the effects curve are measured against your own usual dose, which already carries this same tolerance — so it cancels out there and a usual dose still reads 100%. Tolerance is shown separately here because it&apos;s the part that changes what a given amount is worth.
           </p>
         </div>
       )}

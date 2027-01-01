@@ -109,6 +109,7 @@ runner.
 cd frontend
 yarn install        # or: npm install --legacy-peer-deps
 yarn start          # dev server at http://localhost:3000
+yarn lint           # ESLint (React, hooks, jsx-a11y)
 yarn test           # Jest — unit tests for the pure algorithm modules
 yarn build          # production build to frontend/build
 ```
@@ -127,7 +128,8 @@ frontend/
     components/  # shared UI + sheets (drawers)
     context/     # Profile, Theme, UI, AITools React contexts
 backend/         # legacy FastAPI backend — not used at runtime, kept for reference
-.github/workflows/deploy-pages.yml   # builds frontend/ and publishes to GitHub Pages
+.github/workflows/ci.yml             # lint, test, and build on every pull request
+.github/workflows/deploy-pages.yml   # lint, test, build frontend/, then publish to GitHub Pages
 ```
 
 ## Deployment
@@ -149,4 +151,5 @@ to configure.
 ## Contributing
 
 This is a personal project; issues and pull requests are welcome. Please run
-`yarn test` and `yarn build` before submitting a change.
+`yarn lint`, `yarn test`, and `yarn build` before submitting a change. Pull
+requests run those same checks in GitHub Actions.

@@ -32,10 +32,20 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Lint
+        run: yarn lint
+
+      - name: Test
+        env:
+          CI: true
+        run: yarn test --watchAll=false
+
       - name: Build
         env:
           # Fully static, offline-first build. No backend, no build-time secrets —
           # the AI assistant uses a user-supplied OpenRouter key entered in Settings.
+          # CI is left false so CRA's webpack ESLint overlay does not fail the
+          # production build on warnings; `yarn lint` above is the lint gate.
           CI: "false"
         run: yarn build
 
