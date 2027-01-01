@@ -51,7 +51,7 @@ const DOCS = {
       {
         h: "Notifications",
         p: [
-          "Dose reminders use your device's local notification system. Reminder scheduling happens on your device; no reminder data is sent to any server.",
+          "Dose reminders use your device's local notification system. Reminder scheduling happens on your device; no reminder data is sent to any server. By default, notifications (including the AI digest) do not show medication names, doses, or other health details on the lock screen. You can opt in to detailed notifications in Settings.",
         ],
       },
       {

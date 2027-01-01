@@ -422,11 +422,23 @@ export default function Settings() {
             <div><p className="text-sm font-medium">Remind me early</p><p className="text-xs text-muted-foreground">Fire dose reminders ahead of time</p></div>
             <Select
               value={String(settings?.notifications?.lead_minutes ?? 0)}
-              onValueChange={(v) => saveSettings.mutate({ notifications: { ...(settings?.notifications || {}), lead_minutes: Number(v) } })}
+              onValueChange={(v) => saveSettings.mutate({ notifications: { lead_minutes: Number(v) } })}
             >
               <SelectTrigger className="h-10 w-32 rounded-xl" data-testid="notif-lead-select"><SelectValue /></SelectTrigger>
               <SelectContent>{[[0, "On time"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"]].map(([v, l]) => <SelectItem key={v} value={String(v)}>{l}</SelectItem>)}</SelectContent>
             </Select>
+          </div>
+
+          <div className="flex items-center justify-between mt-3">
+            <div>
+              <p className="text-sm font-medium">Show details on lock screen</p>
+              <p className="text-xs text-muted-foreground">Include medication names, doses, and digest text. Off by default so a locked phone does not reveal health details.</p>
+            </div>
+            <Switch
+              checked={!!settings?.notifications?.detailed}
+              onCheckedChange={(v) => saveSettings.mutate({ notifications: { detailed: v } })}
+              data-testid="notif-detailed-switch"
+            />
           </div>
 
           {/* Quiet hours */}

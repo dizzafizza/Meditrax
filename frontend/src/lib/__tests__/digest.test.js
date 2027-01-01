@@ -16,8 +16,19 @@ jest.mock("../ai", () => {
   return { ...actual, completeText: jest.fn() };
 });
 
+jest.mock("../push", () => ({
+  showLocalNotification: jest.fn(() => Promise.resolve(true)),
+  notificationsAreDetailed: (settings) => !!settings?.notifications?.detailed,
+  digestNotificationCopy: (text, detailed) => {
+    if (!detailed) return { title: "Meditrax digest", body: "Your digest is ready. Open Meditrax to read it." };
+    const firstLine = String(text || "").split("\n").map((l) => l.replace(/^#+\s*/, "").trim()).find(Boolean) || "Your digest is ready";
+    return { title: "Meditrax digest", body: firstLine.slice(0, 150) };
+  },
+}));
+
 import * as db from "../localdb";
 import { completeText } from "../ai";
+import { showLocalNotification } from "../push";
 import { isDigestDue, runDigest, maybeRunDigest, sendDigestNow } from "../digest";
 
 const DAY = 86400000;
@@ -83,6 +94,7 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
   beforeEach(() => {
     completeText.mockReset();
     completeText.mockResolvedValue({ text: "## This week\nYou're doing great.", model: "mock/model" });
+    showLocalNotification.mockClear();
   });
 
   test("maybeRunDigest is a no-op with no API key, even if enabled and due", async () => {
@@ -104,6 +116,11 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
     const sid = localStorage.getItem("meditrax-ai-session");
     const chat = await db.getChat(sid);
     expect(chat.some((m) => m.role === "assistant" && m.content.includes("doing great"))).toBe(true);
+    expect(showLocalNotification).toHaveBeenCalledWith(
+      "Meditrax digest",
+      "Your digest is ready. Open Meditrax to read it.",
+      expect.objectContaining({ tag: "meditrax-digest" }),
+    );
 
     // Not due again immediately after.
     completeText.mockClear();
@@ -138,6 +155,17 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
     const payload = JSON.parse(userMsg.slice(userMsg.indexOf("{")));
     expect(payload.active_effects.some((e) => e.medication === "DigestMed")).toBe(true);
     expect(payload.tolerance.some((t) => t.medication === "DigestMed" && t.band)).toBe(true);
+  });
+
+  test("digest notification includes the summary line only after detailed notifications are opted in", async () => {
+    await db.updateSettings({ notifications: { detailed: true } });
+    const config = await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, digest: { enabled: false } });
+    await sendDigestNow(config);
+    expect(showLocalNotification).toHaveBeenCalledWith(
+      "Meditrax digest",
+      "This week",
+      expect.objectContaining({ tag: "meditrax-digest" }),
+    );
   });
 
   test("a custom prompt is passed through to the model as an explicit focus instruction", async () => {

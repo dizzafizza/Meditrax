@@ -108,7 +108,13 @@
 
 @layer base {
   * { @apply border-border; }
-  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  /* overflow-x: hidden on BOTH html and body is a known Android bug: each
+     axis that isn't `visible` turns the other into a scroll container, so
+     the page ends up with nested scrollers and Chrome/Firefox on Android
+     only scroll with two fingers (issue #80). `clip` still hides stray
+     horizontal overflow without creating a scroll container, and it also
+     keeps pinch-zoom from revealing a sideways-scrolling page. */
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-body);
@@ -116,7 +122,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: none;
-    overflow-x: hidden;
+    overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, .font-display { font-family: var(--font-display); }

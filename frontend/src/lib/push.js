@@ -64,6 +64,35 @@ export async function showLocalNotification(title, body, data = {}) {
   } catch { return false; }
 }
 
+// Lock-screen copy. By default notifications never include a medication
+// name, dose, or digest text — those details are health information and
+// would otherwise appear on a locked phone. Settings → Notifications has
+// an opt-in for people who want the detailed wording.
+export function notificationsAreDetailed(settings) {
+  return !!settings?.notifications?.detailed;
+}
+
+export function doseReminderCopy(dose, detailed) {
+  const title = "Time for your medication";
+  if (!detailed) return { title, body: "A scheduled dose is due. Open Meditrax for details." };
+  const amount = dose?.effective_dose ?? dose?.strength;
+  const body = amount ? `${dose.name} · ${amount} ${dose.unit || ""}`.trim() : (dose?.name || title);
+  return { title, body };
+}
+
+export function customReminderCopy(med, detailed) {
+  const title = "Medication reminder";
+  if (!detailed) return { title, body: "A reminder is due. Open Meditrax for details." };
+  return { title, body: med?.name || "Time for your medication" };
+}
+
+export function digestNotificationCopy(text, detailed) {
+  const title = "Meditrax digest";
+  if (!detailed) return { title, body: "Your digest is ready. Open Meditrax to read it." };
+  const firstLine = String(text || "").split("\n").map((l) => l.replace(/^#+\s*/, "").trim()).find(Boolean) || "Your digest is ready";
+  return { title, body: firstLine.slice(0, 150) };
+}
+
 export async function sendTestNotification(title = "Meditrax", body = "Test reminder — notifications are working!") {
   if (!pushSupported()) return false;
   if (Notification.permission !== "granted") {
@@ -103,6 +132,7 @@ export async function scheduleAllReminders() {
   const now = new Date();
   const HORIZON_MS = 16 * 60 * 60 * 1000; // setTimeout reliability window
   const leadMin = Math.max(0, Number(settings?.notifications?.lead_minutes) || 0);
+  const detailed = notificationsAreDetailed(settings);
   const quiet = settings?.quiet_hours;
   let scheduled = 0;
 
@@ -121,9 +151,8 @@ export async function scheduleAllReminders() {
     const [h, m] = dose.time.split(":").map(Number);
     const when = new Date();
     when.setHours(h, m - leadMin, 0, 0);
-    const amount = dose.effective_dose ?? dose.strength; // taper/cyclic-aware
-    const label = amount ? `${dose.name} · ${amount} ${dose.unit || ""}`.trim() : dose.name;
-    scheduleAt(when, "Time for your medication", label, `dose-${dose.id}`);
+    const { title, body } = doseReminderCopy(dose, detailed);
+    scheduleAt(when, title, body, `dose-${dose.id}`);
   });
 
   // User-created reminders (Reminders page) matching today's weekday.
@@ -138,7 +167,8 @@ export async function scheduleAllReminders() {
     const when = new Date();
     when.setHours(h, m, 0, 0);
     const med = (meds || []).find((x) => x.id === r.medication_id);
-    scheduleAt(when, "Medication reminder", med?.name || "Time for your medication", `rem-${r.id}`);
+    const { title, body } = customReminderCopy(med, detailed);
+    scheduleAt(when, title, body, `rem-${r.id}`);
   });
 
   return scheduled;
