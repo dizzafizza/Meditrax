@@ -117,13 +117,19 @@ yarn build          # production build to frontend/build
 No environment variables or `.env` file are required for local development — the app
 has nothing to talk to until you add an OpenRouter key in Settings.
 
+The optional Premium paywall is **off by default**. Leave `REACT_APP_PREMIUM_ENABLED`
+unset (or anything other than `true`) and the app behaves as it does today, with
+nothing locked. See [docs/premium-design.md](docs/premium-design.md).
+
 ### Project layout
 
 ```
 frontend/
   src/
     lib/         # pure logic: localdb (storage), predictor, behavior,
-                 # moodAnalytics, taperEngine, dates, ai, aiInsights, format
+                 # moodAnalytics, taperEngine, dates, ai, aiInsights, format,
+                 # entitlement (offline Premium licence check)
+    config/      # Premium flag, CAD prices, DEV/TEST public licence key
     pages/       # one component per route
     components/  # shared UI + sheets (drawers)
     context/     # Profile, Theme, UI, AITools React contexts

@@ -14,6 +14,7 @@ import { relativeTime, fmtDate } from "@/lib/format";
 import { useUI } from "@/context/UIContext";
 import { Activity, Smile, TrendingUp, TrendingDown, Minus as MinusIcon, Plus, Share2, History } from "lucide-react";
 import { ActiveEffectsDetail } from "@/components/ActiveEffects";
+import PremiumGate from "@/components/PremiumGate";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from "recharts";
 
 const MOOD_WORD_EMOJI = { great: "😊", good: "🙂", okay: "😐", low: "😕", bad: "😟" };
@@ -57,7 +58,9 @@ export default function Effects() {
         right={<Button size="sm" className="rounded-xl" onClick={ui.openCheckin} data-testid="effects-checkin-button"><Plus className="h-4 w-4 mr-1" />Check in</Button>} />
       <div className="px-4 space-y-4">
         {/* Active effects tracker (detailed) */}
-        <ActiveEffectsDetail />
+        <PremiumGate feature="effectsCurves" compact>
+          <ActiveEffectsDetail />
+        </PremiumGate>
 
         {/* Completed session history — shareable summaries */}
         {pastSessions.length > 0 && (

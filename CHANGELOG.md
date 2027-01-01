@@ -3,6 +3,18 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2027-01-01 — Flagged Premium unlock (off by default)
+
+### Added
+- **Design note for a one-time Premium unlock** (`docs/premium-design.md`):
+  free vs Premium split, offline Ed25519 licence keys, later Stripe issuance,
+  and the Capacitor / store IAP path.
+- **Flagged web unlock.** `REACT_APP_PREMIUM_ENABLED` is off unless set to
+  `true`. With the flag off, nothing is locked and Settings has no unlock
+  screen. CAD test prices live in `frontend/src/config/premium.js`.
+- **Offline licence verification** with a DEV/TEST Ed25519 public key only.
+  No payment integration and no network calls.
+
 ## 2027-01-01 — Backups no longer leak API keys
 
 ### Fixed

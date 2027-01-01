@@ -11,6 +11,7 @@ import { getKnowledge, getKnowledgeCategories, autofillMedication } from "@/lib/
 import { CATEGORY_LABELS, depTone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Search, Sparkles, ChevronRight } from "lucide-react";
+import { canUseFeature } from "@/lib/entitlement";
 
 export default function KnowledgeBase() {
   const navigate = useNavigate();
@@ -20,7 +21,12 @@ export default function KnowledgeBase() {
   const { data: cats = [] } = useQuery({ queryKey: ["knowledge-cats"], queryFn: getKnowledgeCategories });
 
   const autofill = useMutation({
-    mutationFn: () => autofillMedication(q),
+    mutationFn: async () => {
+      if (!(await canUseFeature("aiKnowledge"))) {
+        throw new Error("AI medication research is part of Premium. Unlock it in Settings.");
+      }
+      return autofillMedication(q);
+    },
     onSuccess: (res) => { toast.success(`Added ${res.medication.name} to the knowledge base`); navigate(`/knowledge/${res.medication.id}`); },
     onError: (e) => toast.error(e?.message || "Couldn't find that medication"),
   });

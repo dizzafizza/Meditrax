@@ -29,6 +29,7 @@ import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 import More from "@/pages/More";
 import Legal from "@/pages/Legal";
+import PremiumGate from "@/components/PremiumGate";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 15000, retry: 1 } },
@@ -70,10 +71,10 @@ function App() {
                     <Route path="/taper" element={<TaperPlanner />} />
                     <Route path="/taper/:id" element={<TaperDetail />} />
                     <Route path="/cyclic" element={<CyclicDosing />} />
-                    <Route path="/capsules" element={<CapsuleCalculator />} />
+                    <Route path="/capsules" element={<PremiumGate feature="capsuleCalculator"><CapsuleCalculator /></PremiumGate>} />
                     <Route path="/knowledge" element={<KnowledgeBase />} />
                     <Route path="/knowledge/:id" element={<KnowledgeArticle />} />
-                    <Route path="/assistant" element={<Assistant />} />
+                    <Route path="/assistant" element={<PremiumGate feature="aiAssistant"><Assistant /></PremiumGate>} />
                     <Route path="/effects" element={<Effects />} />
                     <Route path="/reminders" element={<Reminders />} />
                     <Route path="/profile" element={<Profile />} />
