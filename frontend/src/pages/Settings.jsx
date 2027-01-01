@@ -23,6 +23,9 @@ import { pushStatus, enablePush, disablePush, isIOS, isStandalone, showLocalNoti
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Bell, Sun, Moon, Monitor, Download, Upload, ShieldCheck, Smartphone, Send, Sparkles, KeyRound, Eye, EyeOff, Bot, Wand2, CheckCircle2, Globe, CalendarClock, Lock } from "lucide-react";
+import PremiumUnlock from "@/components/PremiumUnlock";
+import { isPremiumEnabled } from "@/config/premium";
+import { canUseFeature } from "@/lib/entitlement";
 
 const PERSONAS = [
   { v: "supportive", l: "Supportive companion" },
@@ -56,6 +59,7 @@ export default function Settings() {
   const [decryptPassword, setDecryptPassword] = useState("");
   const [decryptBusy, setDecryptBusy] = useState(false);
   const [pendingEncrypted, setPendingEncrypted] = useState(null);
+  const [digestAllowed, setDigestAllowed] = useState(true);
 
   // local AI form state
   const [ai, setAi] = useState(null);
@@ -66,6 +70,16 @@ export default function Settings() {
   useEffect(() => { if (aiConfig && !ai) setAi(aiConfig); }, [aiConfig]); // eslint-disable-line
 
   useEffect(() => { pushStatus().then(setPush); }, []);
+  const refreshDigestAccess = () => {
+    if (!isPremiumEnabled()) { setDigestAllowed(true); return; }
+    canUseFeature("aiDigest").then(setDigestAllowed);
+  };
+  useEffect(() => {
+    if (!isPremiumEnabled()) { setDigestAllowed(true); return undefined; }
+    let cancelled = false;
+    canUseFeature("aiDigest").then((ok) => { if (!cancelled) setDigestAllowed(ok); });
+    return () => { cancelled = true; };
+  }, []);
 
   const setAiField = (patch) => setAi((a) => ({ ...a, ...patch }));
   const setPersona = (patch) => setAi((a) => ({ ...a, personality: { ...a.personality, ...patch } }));
@@ -397,6 +411,8 @@ export default function Settings() {
           </div>
         </div>
 
+        {isPremiumEnabled() && <PremiumUnlock onChange={refreshDigestAccess} />}
+
         {/* AI Digest — a periodic proactive summary, delivered into the
             Assistant chat (see lib/digest.js). No server exists to run this
             on a real clock, so it's checked best-effort whenever the app is
@@ -404,9 +420,9 @@ export default function Settings() {
         <div className="card-soft p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2"><CalendarClock className="h-4 w-4 text-primary" /><p className="font-semibold">AI Digest</p></div>
-            <Switch data-testid="digest-enable-switch" checked={!!ai?.digest?.enabled} onCheckedChange={(v) => setDigest({ enabled: v })} />
+            <Switch data-testid="digest-enable-switch" checked={!!ai?.digest?.enabled} disabled={!digestAllowed} onCheckedChange={(v) => setDigest({ enabled: v })} />
           </div>
-          <p className="text-xs text-muted-foreground -mt-2">A proactive summary of adherence, refills, mood, and effects/tolerance trends, sent as a message from the assistant. Generated the next time you open the app after the scheduled time — this is a client-only app, so it can&apos;t run in the background.</p>
+          <p className="text-xs text-muted-foreground -mt-2">{digestAllowed ? "A proactive summary of adherence, refills, mood, and effects/tolerance trends, sent as a message from the assistant. Generated the next time you open the app after the scheduled time — this is a client-only app, so it can't run in the background." : "AI Digest is part of Premium. Unlock it above to schedule summaries."}</p>
           {ai?.digest?.enabled && (
             <>
               <div className="grid grid-cols-2 gap-3">

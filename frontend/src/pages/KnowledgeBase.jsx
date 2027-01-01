@@ -12,6 +12,7 @@ import { canUseAi } from "@/lib/ai";
 import { CATEGORY_LABELS, depTone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Search, Sparkles, ChevronRight } from "lucide-react";
+import { canUseFeature } from "@/lib/entitlement";
 
 export default function KnowledgeBase() {
   const navigate = useNavigate();
@@ -22,6 +23,9 @@ export default function KnowledgeBase() {
 
   const autofill = useMutation({
     mutationFn: async () => {
+      if (!(await canUseFeature("aiKnowledge"))) {
+        throw new Error("AI medication research is part of Premium. Unlock it in Settings.");
+      }
       const config = await getAiConfig();
       if (!canUseAi(config)) throw new Error("Turn AI on in Settings after reading the disclosure.");
       return autofillMedication(q);

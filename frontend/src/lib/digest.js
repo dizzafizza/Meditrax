@@ -14,6 +14,7 @@ import { buildDigestPayload, generateDigest } from "./aiInsights";
 import { canUseAi, sessionId } from "./ai";
 import { toleranceBand } from "./toleranceEngine";
 import { showLocalNotification, digestNotificationCopy, notificationsAreDetailed } from "./push";
+import { canUseFeature } from "./entitlement";
 
 const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -102,6 +103,7 @@ async function deliverDigest(text) {
 // rather than skipped for the whole period.
 export async function maybeRunDigest() {
   try {
+    if (!(await canUseFeature("aiDigest"))) return false;
     const config = await getAiConfig();
     if (!canUseAi(config) || !isDigestDue(config.digest)) return false;
     const { text } = await runDigest({ config });
@@ -116,6 +118,7 @@ export async function maybeRunDigest() {
 // it as sent, so a real scheduled digest doesn't also fire moments later
 // for the same period.
 export async function sendDigestNow(config) {
+  if (!(await canUseFeature("aiDigest"))) throw new Error("AI Digest is part of Premium. Unlock it in Settings.");
   if (!canUseAi(config)) throw new Error("AI is off until you review the disclosure and turn AI on.");
   const { text } = await runDigest({ config });
   await deliverDigest(text);

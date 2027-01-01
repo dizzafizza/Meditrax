@@ -14,6 +14,7 @@ import { relativeTime, fmtDate } from "@/lib/format";
 import { useUI } from "@/context/UIContext";
 import { Activity, Smile, TrendingUp, TrendingDown, Minus as MinusIcon, Plus, Share2, History } from "lucide-react";
 import { ActiveEffectsDetail } from "@/components/ActiveEffects";
+import PremiumGate from "@/components/PremiumGate";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from "recharts";
 
 const MOOD_WORD_EMOJI = { great: "😊", good: "🙂", okay: "😐", low: "😕", bad: "😟" };
@@ -58,7 +59,9 @@ export default function Effects() {
       <div className="px-4 space-y-4">
         <p className="text-xs text-muted-foreground px-1">The effects curve is an estimate drawn from doses you logged and feedback you entered. It does not recommend taking, skipping, or changing a dose. Talk to a doctor or pharmacist before changing any medication.</p>
         {/* Active effects tracker (detailed) */}
-        <ActiveEffectsDetail />
+        <PremiumGate feature="effectsCurves" compact>
+          <ActiveEffectsDetail />
+        </PremiumGate>
 
         {/* Completed session history — shareable summaries */}
         {pastSessions.length > 0 && (

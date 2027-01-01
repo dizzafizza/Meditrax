@@ -15,6 +15,7 @@ import { canUseAi, hasKey } from "@/lib/ai";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BarChart3, Flame, CheckCircle2, Pill, Smile, ShieldAlert, Sparkles, RefreshCw, ChevronRight, TrendingUp, TrendingDown, Minus as MinusIcon, LifeBuoy } from "lucide-react";
+import PremiumGate from "@/components/PremiumGate";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 
 const RANGES = [{ v: 7, l: "7d" }, { v: 30, l: "30d" }, { v: 90, l: "90d" }];
@@ -58,7 +59,9 @@ export default function Insights() {
     <div>
       <PageHeader title="Insights" subtitle="Adherence, mood & behaviour" />
       <div className="px-4 space-y-4">
-        <AiInsightsCard analytics={data} inventory={inventory} behaviorReport={behavior} mood={mood} meds={meds} />
+        <PremiumGate feature="aiInsights" compact>
+          <AiInsightsCard analytics={data} inventory={inventory} behaviorReport={behavior} mood={mood} meds={meds} />
+        </PremiumGate>
 
         {/* Tabs */}
         <div className="flex gap-2">

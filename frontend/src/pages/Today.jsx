@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useUI } from "@/context/UIContext";
 import ProfileSwitcher from "@/components/ProfileSwitcher";
 import { ActiveEffectsSimple } from "@/components/ActiveEffects";
+import PremiumGate from "@/components/PremiumGate";
 import BackupPrompt from "@/components/BackupPrompt";
 import { getToday, getAnalytics, createLog, deleteLog, getLog, getCheckins, getActiveSubstances } from "@/lib/api";
 import { interactionsWith } from "@/lib/interactions";
@@ -143,7 +144,9 @@ export default function Today() {
         <BackupPrompt />
 
         {/* Active effects (simplified) */}
-        <ActiveEffectsSimple />
+        <PremiumGate feature="effectsCurves" compact>
+          <ActiveEffectsSimple />
+        </PremiumGate>
 
         {/* Refill alerts */}
         {(data?.refill_alerts || []).length > 0 && (

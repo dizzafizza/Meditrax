@@ -8,6 +8,7 @@ export * from "./localdb";
 import * as db from "./localdb";
 import { autofillMedicationAI } from "./ai";
 import { sendTestNotification } from "./push";
+import { canUseFeature } from "./entitlement";
 
 // Retained for any legacy references; not used at runtime.
 export const BACKEND_URL = "";
@@ -15,6 +16,9 @@ export const API_BASE = "";
 
 // AI knowledge-base autofill (client-side via OpenRouter, then persisted locally).
 export async function autofillMedication(name) {
+  if (!(await canUseFeature("aiKnowledge"))) {
+    throw new Error("AI medication research is part of Premium. Unlock it in Settings.");
+  }
   const config = await db.getAiConfig();
   const data = await autofillMedicationAI(name, config);
   const saved = await db.saveCatalogEntry({ ...data, source: "ai" });
