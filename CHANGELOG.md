@@ -3,6 +3,13 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2027-01-01 — Remove an internal note from the /welcome footnote
+
+### Fixed
+- The `/welcome` hero footnote no longer ends with the internal editing
+  sentence “See the footnotes under Core launch copy for the full details.”
+  The public AI and export footnote stays.
+
 ## 2027-01-01 — Launch landing page at /welcome
 
 ### Added

@@ -14,7 +14,7 @@ const disclaimerHtml = fs.readFileSync(path.join(publicDir, "disclaimer.html"), 
 const APPROVED = [
   "No account, no server, your data stays on your device.*",
   "Meditrax is an offline medication tracker for logging doses, seeing estimated refill dates and recording your mood.",
-  "*AI is off unless you opt in. If you do, AI sends your messages and relevant app data to OpenRouter and the model provider. Your data also leaves if you export or share it. See the footnotes under Core launch copy for the full details.",
+  "*AI is off unless you opt in. If you do, AI sends your messages and relevant app data to OpenRouter and the model provider. Your data also leaves if you export or share it.",
   "Open Meditrax",
   "Join the waitlist for updates",
   "Free to start, optional one-time Premium unlock. Works in your browser. Add it to your home screen to open it like an app.",
@@ -67,6 +67,8 @@ describe("welcome landing page", () => {
     expect(welcomeHtml).toContain("https://meditrax.ca/privacy.html");
     expect(welcomeHtml).not.toMatch(/\[feedback\/contact form link\]/);
     expect(welcomeHtml).not.toMatch(/\[Tally waitlist form link\]/);
+    expect(welcomeHtml).not.toMatch(/Core launch copy/);
+    expect(welcomeHtml).not.toMatch(/See the footnotes under/);
   });
 
   test("is a static document with no third-party scripts or analytics", () => {
