@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import Markdown from "@/components/Markdown";
 import { getAiConfig, getChat, addChatMessage, clearChat, getProfile, getMedications, getToday } from "@/lib/api";
-import { runAssistantLoop, buildSystemPrompt, hasKey, resolveModel, sessionId, ASK_USER_TOOL_SCHEMA } from "@/lib/ai";
+import { runAssistantLoop, buildSystemPrompt, hasKey, sessionId, ASK_USER_TOOL_SCHEMA } from "@/lib/ai";
 import { getChatSuggestions, FALLBACK_SUGGESTIONS } from "@/lib/chatSuggestions";
 import { useAITools } from "@/context/AIToolsContext";
 import { useProfiles } from "@/context/ProfileContext";

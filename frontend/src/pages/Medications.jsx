@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useUI } from "@/context/UIContext";
 import { getMedications } from "@/lib/api";
-import { doseLabel, FREQUENCY_LABELS, CATEGORY_LABELS, fmtTime12, riskTone, depTone } from "@/lib/format";
+import { doseLabel, FREQUENCY_LABELS, CATEGORY_LABELS, fmtTime12, depTone } from "@/lib/format";
 import { Search, Plus, Pill, ChevronRight, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 

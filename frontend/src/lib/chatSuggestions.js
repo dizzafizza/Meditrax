@@ -39,7 +39,7 @@ export async function getChatSuggestions({ config, force = false } = {}) {
     const context = await buildContext();
     const suggestions = await generateChatSuggestions({ config, context, force });
     return suggestions.length ? suggestions : FALLBACK_SUGGESTIONS;
-  } catch (e) {
+  } catch {
     return FALLBACK_SUGGESTIONS;
   }
 }

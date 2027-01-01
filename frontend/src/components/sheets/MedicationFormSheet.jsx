@@ -12,7 +12,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useUI } from "@/context/UIContext";
 import { createMedication, updateMedication, searchCatalog } from "@/lib/api";
 import { MED_COLORS, CATEGORY_LABELS, FREQUENCY_LABELS, FREQUENCY_TIMES, WEEKDAYS, WEEKDAY_LABELS } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { Plus, X, Search, Check } from "lucide-react";
 
 const UNITS = ["mg", "mcg", "g", "ml", "units", "iu", "tablets", "capsules", "puffs", "drops", "patches", "mg THC", "mg CBD"];
@@ -32,7 +31,7 @@ export default function MedicationFormSheet() {
   const qc = useQueryClient();
   const editing = ui.medSheet.med;
   const [form, setForm] = useState(empty);
-  const [query, setQuery] = useState("");
+  const [, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [showResults, setShowResults] = useState(false);
   const debounceRef = useRef(null);

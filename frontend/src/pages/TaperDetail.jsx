@@ -55,7 +55,7 @@ export default function TaperDetail() {
           <div className="flex items-center gap-3 mb-3">
             <MedColorDot color={t.medication?.color} size={44} />
             <div className="flex-1">
-              <p className="text-xs text-muted-foreground">Today's target dose</p>
+              <p className="text-xs text-muted-foreground">Today&apos;s target dose</p>
               <p className="font-display text-2xl font-semibold">{t.current_dose} <span className="text-base font-body text-muted-foreground">{t.unit}</span></p>
             </div>
             <div className="text-right"><p className="text-xs text-muted-foreground">Step</p><p className="font-semibold">{(t.current_step ?? 0) + 1}/{steps.length}</p></div>

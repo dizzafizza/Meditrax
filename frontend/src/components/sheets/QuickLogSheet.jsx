@@ -100,7 +100,7 @@ function DoseEffectPreview({ suggestion }) {
         <div className="mt-1.5 space-y-1 text-[11px] text-muted-foreground leading-snug animate-rise" data-testid="dose-effect-info-text">
           <p>
             <span className="font-medium text-foreground">What 100% means.</span>{" "}
-            What your usual dose does for you right now — not a drug-free maximum. Above 100% means this dose should land stronger than you're used to, below means weaker.
+            What your usual dose does for you right now — not a drug-free maximum. Above 100% means this dose should land stronger than you&apos;re used to, below means weaker.
           </p>
           <p>
             <span className="font-medium text-foreground">What moves it.</span>{" "}
@@ -116,7 +116,7 @@ function DoseEffectPreview({ suggestion }) {
           </p>
           <p>
             {!calibrated && "Track effects on a few doses (Onset → Peak → Gone) to calibrate the timing to you specifically. "}
-            It's a helpful guide, not a guarantee — always start low if you're unsure.
+            It&apos;s a helpful guide, not a guarantee — always start low if you&apos;re unsure.
           </p>
         </div>
       )}
@@ -135,7 +135,7 @@ function DoseEffectIntro({ onDismiss }) {
     <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3" data-testid="dose-effect-intro">
       <p className="text-xs font-semibold text-primary">New: a preview of how this dose may feel</p>
       <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
-        Meditrax now estimates predicted effect and tolerance from your own dose history right when you log — and calibrates to your personal timing once you've tracked a few effects-tracker sessions. Tap the <Info className="h-3 w-3 inline align-text-bottom" /> next to "Predicted effect" anytime for details.
+        Meditrax now estimates predicted effect and tolerance from your own dose history right when you log — and calibrates to your personal timing once you&apos;ve tracked a few effects-tracker sessions. Tap the <Info className="h-3 w-3 inline align-text-bottom" /> next to &quot;Predicted effect&quot; anytime for details.
       </p>
       <button onClick={onDismiss} className="mt-2 text-xs font-medium text-primary" data-testid="dose-effect-intro-dismiss">Got it</button>
     </div>
@@ -239,7 +239,6 @@ export default function QuickLogSheet() {
       setEffSuggestion(result);
       if (result && !effectivenessTouchedRef.current) setEffectiveness([result.suggested]);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effSuggestionEnabled, med?.id, doseNum, effMeal]);
 
   useEffect(() => {
@@ -316,7 +315,7 @@ export default function QuickLogSheet() {
       scheduleAllReminders().catch(() => {}); // don't notify for doses just logged
       toast.success(editLog ? "Log updated" : trackEffects ? "Dose logged — tracking effects" : "Dose logged");
       ui.closeQuickLog();
-      if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore unsupported vibration */ }
     },
     onError: (err) => toast.error(err?.message || "Could not save log"),
   });
