@@ -2,7 +2,17 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+        <!-- Pinch-zoom is allowed (no maximum-scale / user-scalable=no) so
+             people can enlarge text. viewport-fit=cover keeps the installed
+             PWA edge-to-edge around the notch and home indicator. -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <!-- GitHub Pages cannot set HTTP headers, so CSP is delivered as a
+             meta tag. Only the origins this static app actually uses:
+             self-hosted JS/CSS/fonts/icons, data:/blob: for on-device image
+             share + the CSS noise texture, and OpenRouter for the optional
+             AI assistant. 'unsafe-inline' is required for style-src because
+             React sets element style attributes throughout the UI. -->
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://openrouter.ai data: blob:; worker-src 'self'; manifest-src 'self'; media-src 'none'" />
         <meta name="theme-color" content="#2A767B" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#15201E" media="(prefers-color-scheme: dark)" />
         <meta name="description" content="Meditrax — a calm, premium medication tracker with smart tapering, reminders, a knowledge base and an AI assistant." />
@@ -15,16 +25,7 @@
         <meta name="apple-mobile-web-app-title" content="Meditrax" />
         <!-- Fonts are self-hosted (@fontsource-variable) and bundled with the app —
              no Google Fonts CDN request, so no IP address is sent to Google. -->
-        <!-- GitHub Pages SPA redirect: restores deep-link path saved by 404.html -->
-        <script>
-          (function () {
-            var redirect = sessionStorage.redirect;
-            delete sessionStorage.redirect;
-            if (redirect && redirect !== location.href) {
-              history.replaceState(null, null, redirect);
-            }
-          })();
-        </script>
+        <script src="%PUBLIC_URL%/spa-redirect.js"></script>
         <title>Meditrax — Medication Tracker</title>
     </head>
     <body>

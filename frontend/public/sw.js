@@ -17,7 +17,7 @@
 // of "no issues" this is meant to avoid. If the prompt is ignored, the waiting
 // worker activates on its own the next time the app is fully closed and
 // reopened, which is standard PWA behavior.
-const VERSION = "v3";
+const VERSION = "v4";
 const PRECACHE = `meditrax-precache-${VERSION}`;
 const RUNTIME = `meditrax-runtime-${VERSION}`;
 const KEEP = [PRECACHE, RUNTIME];
@@ -33,6 +33,7 @@ const CORE = [
   "/icon-maskable-512-v2.png",
   "/apple-touch-icon-v2.png",
   "/badge-96-v2.png",
+  "/spa-redirect.js",
 ];
 
 // Requests that must always hit the network: caching these would make the

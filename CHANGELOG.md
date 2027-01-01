@@ -3,6 +3,28 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2027-01-01 — Pinch-zoom, a lock-screen privacy default, CSP, and one-finger scrolling
+
+### Fixed
+- **Android scrolling needed two fingers.** `overflow-x: hidden` on both
+  `html` and `body` turned each into a nested scroll container, so Chrome
+  and Firefox on Android treated a one-finger swipe like a trackpad pan
+  (issue #80). Horizontal overflow is now clipped without creating those
+  extra scrollers, and one-finger scrolling works again.
+- **Pinch-zoom was blocked.** The viewport meta set `maximum-scale=1`,
+  which stopped people from enlarging text. Zoom is allowed again;
+  `viewport-fit=cover` is unchanged so the installed PWA still sits
+  correctly around the notch and home indicator.
+
+### Added
+- **A Content Security Policy** as a meta tag (GitHub Pages cannot set
+  HTTP headers). Scripts, styles, fonts, and icons load from this origin
+  only; the optional AI assistant may call OpenRouter; `data:`/`blob:`
+  are allowed for the on-device share image and the CSS noise texture.
+- **Lock-screen notification privacy.** Reminders and the AI digest no
+  longer put medication names, doses, or digest text on a locked phone
+  unless you turn on **Show details on lock screen** in Settings.
+
 ## 2027-01-01 — Lint, tests, and the production build now gate every change
 
 ### Added

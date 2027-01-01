@@ -102,6 +102,29 @@ let webpackConfig = {
       if (config.enableHealthCheck && healthPluginInstance) {
         webpackConfig.plugins.push(healthPluginInstance);
       }
+
+      // The production CSP in public/index.html blocks webpack-dev-server's
+      // eval-based bundles and HMR websocket. Strip it during `craco start`
+      // only; GitHub Pages still gets the meta tag from the production HTML.
+      if (isDevServer) {
+        const HtmlWebpackPlugin = require("html-webpack-plugin");
+        webpackConfig.plugins.push({
+          apply(compiler) {
+            compiler.hooks.compilation.tap("StripDevCsp", (compilation) => {
+              HtmlWebpackPlugin.getHooks(compilation).beforeEmit.tapAsync(
+                "StripDevCsp",
+                (data, cb) => {
+                  data.html = data.html.replace(
+                    /<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i,
+                    ""
+                  );
+                  cb(null, data);
+                }
+              );
+            });
+          },
+        });
+      }
       return webpackConfig;
     },
   },
