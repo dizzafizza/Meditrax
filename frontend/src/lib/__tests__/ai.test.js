@@ -27,7 +27,7 @@ function mockErrorFetch(status, errorBody) {
   return jest.fn().mockResolvedValue({ ok: false, status, body: {}, json: async () => errorBody });
 }
 
-const CONFIG = { apiKeys: { openrouter: "sk-test" }, autoRoute: true, personality: {} };
+const CONFIG = { apiKeys: { openrouter: "sk-test" }, autoRoute: true, personality: {}, aiConsent: { granted: true, version: 1 } };
 
 describe("mapOpenRouterError", () => {
   test("402 includes provider detail and points to openrouter.ai", () => {

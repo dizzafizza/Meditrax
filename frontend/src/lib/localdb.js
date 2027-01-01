@@ -65,6 +65,12 @@ const DEFAULT_AI_CONFIG = {
     customPrompt: "",       // e.g. "focus on my sleep and mood, skip adherence"
     last_generated_at: null,
   },
+  // Explicit AI opt-in. A stored key is not consent — see lib/aiConsent.js.
+  aiConsent: {
+    granted: false,
+    version: 0,
+    grantedAt: null,
+  },
 };
 
 const DEFAULT_SETTINGS = {
@@ -74,6 +80,8 @@ const DEFAULT_SETTINGS = {
   refill_threshold_days: 7,
   refill_lead_days: 3,
   seen_dose_effect_intro: false,
+  seen_onboarding: false,
+  backup_prompt_dismissed: false,
 };
 
 async function ensureInit() {
@@ -171,8 +179,8 @@ export async function updateSettings(patch) {
   await store.setItem("appSettings", merged);
   return merged;
 }
-export async function getAiConfig() { await ensureInit(); const c = (await store.getItem("aiConfig")) || {}; return { ...DEFAULT_AI_CONFIG, ...c, apiKeys: { ...DEFAULT_AI_CONFIG.apiKeys, ...(c.apiKeys || {}) }, personality: { ...DEFAULT_AI_CONFIG.personality, ...(c.personality || {}) }, modelTiers: { ...DEFAULT_AI_CONFIG.modelTiers, ...(c.modelTiers || {}) }, digest: { ...DEFAULT_AI_CONFIG.digest, ...(c.digest || {}) } }; }
-export async function updateAiConfig(patch) { await ensureInit(); const c = await getAiConfig(); const merged = { ...c, ...patch, apiKeys: { ...c.apiKeys, ...(patch.apiKeys || {}) }, personality: { ...c.personality, ...(patch.personality || {}) }, modelTiers: { ...c.modelTiers, ...(patch.modelTiers || {}) }, digest: { ...c.digest, ...(patch.digest || {}) } }; await store.setItem("aiConfig", merged); return merged; }
+export async function getAiConfig() { await ensureInit(); const c = (await store.getItem("aiConfig")) || {}; return { ...DEFAULT_AI_CONFIG, ...c, apiKeys: { ...DEFAULT_AI_CONFIG.apiKeys, ...(c.apiKeys || {}) }, personality: { ...DEFAULT_AI_CONFIG.personality, ...(c.personality || {}) }, modelTiers: { ...DEFAULT_AI_CONFIG.modelTiers, ...(c.modelTiers || {}) }, digest: { ...DEFAULT_AI_CONFIG.digest, ...(c.digest || {}) }, aiConsent: { ...DEFAULT_AI_CONFIG.aiConsent, ...(c.aiConsent || {}) } }; }
+export async function updateAiConfig(patch) { await ensureInit(); const c = await getAiConfig(); const merged = { ...c, ...patch, apiKeys: { ...c.apiKeys, ...(patch.apiKeys || {}) }, personality: { ...c.personality, ...(patch.personality || {}) }, modelTiers: { ...c.modelTiers, ...(patch.modelTiers || {}) }, digest: { ...c.digest, ...(patch.digest || {}) }, aiConsent: { ...c.aiConsent, ...(patch.aiConsent || {}) } }; await store.setItem("aiConfig", merged); return merged; }
 
 // ---- profile (active) ----
 export async function getProfile() { await ensureInit(); const profiles = await getArr("profiles"); return profiles.find((p) => p.id === _activeId); }

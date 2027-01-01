@@ -3,6 +3,9 @@
 // tools/tool_choice with streamed delta.tool_calls, openrouter/auto routing.
 
 import { localDateStr } from "./dates";
+import { assertAiAllowed, canUseAi, hasAiConsent } from "./aiConsent";
+
+export { canUseAi, hasAiConsent };
 
 const OR_URL = "https://openrouter.ai/api/v1/chat/completions";
 const OR_MODELS_URL = "https://openrouter.ai/api/v1/models";
@@ -119,8 +122,7 @@ export function resolveModelForTask(config, tier = "chat") {
 
 // One-shot JSON completion for non-chat tasks. Non-streaming, cheap-by-default.
 export async function completeJSON({ config, tier = "light", system, user, temperature = 0.3, maxTokens = 1500, signal }) {
-  const apiKey = (config?.apiKeys?.openrouter || "").trim();
-  if (!apiKey) throw new Error("No OpenRouter API key set. Add one in Settings.");
+  const apiKey = assertAiAllowed(config);
   const model = resolveModelForTask(config, tier);
   let resp;
   try {
@@ -150,8 +152,7 @@ export async function completeJSON({ config, tier = "light", system, user, tempe
 // prose (the periodic digest; anything that isn't structured extraction).
 // Non-streaming: this runs in the background with no UI to stream into.
 export async function completeText({ config, tier = "standard", system, user, temperature = 0.5, maxTokens = 1200, signal }) {
-  const apiKey = (config?.apiKeys?.openrouter || "").trim();
-  if (!apiKey) throw new Error("No OpenRouter API key set. Add one in Settings.");
+  const apiKey = assertAiAllowed(config);
   const model = resolveModelForTask(config, tier);
   let resp;
   try {
@@ -260,8 +261,7 @@ function maxTokensForConfig(config) {
 
 // ---- multi-turn tool-calling loop with streaming ----
 export async function runAssistantLoop({ config, messages, tools, executeTool, onDelta, onEvent, signal }) {
-  const apiKey = (config?.apiKeys?.openrouter || "").trim();
-  if (!apiKey) throw new Error("No OpenRouter API key set. Add one in Settings.");
+  const apiKey = assertAiAllowed(config);
   const model = resolveModel(config);
   const useTools = !!(tools && tools.length && config?.advanced !== false);
   const maxTokens = maxTokensForConfig(config);
@@ -341,12 +341,12 @@ export function buildSystemPrompt({ personality = {}, context = {}, toolsEnabled
     `Tone: ${tone}. ${verbosity}`,
     p.emoji ? "You may use a few tasteful emojis." : "Do not use emojis.",
     "Format answers in clean Markdown (short headings, bullet lists, **bold**) when it improves clarity.",
-    "SAFETY: You provide educational information only and are NOT a substitute for professional medical advice. Never tell a user to abruptly stop or change a prescribed medication — advise consulting a clinician or pharmacist. Add a brief caution whenever giving dosing or tapering guidance.",
+    "SAFETY: Meditrax is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. You provide educational information and help the user record what they choose to track. Never recommend starting, stopping, or changing a dose, schedule, taper, cycle, or other treatment. Never tell a user to abruptly stop or change a prescribed medication. If they ask about changing medication, tell them to talk to a doctor or pharmacist. Taper, cyclic-dosing, effects-curve, and behaviour tools only record or display schedules and logs the user sets up themselves.",
   ];
   if (toolsEnabled) {
     lines.push(
-      "You can DIRECTLY operate this app using the provided tools: switch/create profiles, change the theme, add/update/delete medications, log doses (optionally starting effects tracking on that dose via track_effects), add a redose to a running effects session, adjust an active taper's pace/target/method, log mood check-ins, create taper plans, and navigate between pages. You can also READ computed analytics: get_refill_prediction (run-out/refill-by dates), plan_trip (vacation packing: units of each medication needed to cover a date range, vs current stock), get_behavior_analysis (usage-pattern signals — always relay these as educational patterns to discuss with a prescriber, never as a diagnosis), get_mood_trends, get_today, get_inventory, get_analytics, get_active_effects (live effects-tracker sessions), get_medication_tolerance, get_dose_effect_preview, check_interactions (works for a hypothetical substance the user hasn't tracked yet, not just their own medications) and research_substance (reference info for anything in the knowledge base, tracked or not — use this before a user's first dose of something new). When the user asks you to do something in the app, CALL the appropriate tool and then confirm what you did in plain language. Resolve a medication by name with list_medications first when needed. Prefer doing the action with a tool over telling the user to do it manually.",
-      "BE AGENTIC: chain read-only tool calls yourself without narrating each step or asking permission in between — e.g. for \"is it safe to combine X and Y\", resolve both and call check_interactions directly; for \"how's my tolerance across everything\", call list_medications then get_medication_tolerance for each one that applies; for a taper request, look at get_today/list_medications first if the specifics aren't given. Only pause to ask when a WRITE action (logging, creating, deleting, adjusting a plan) is ambiguous about which medication or what values, or when it's meaningfully irreversible (delete_medication, a large taper adjustment). Reads never need confirmation.",
+      "You can DIRECTLY operate this app using the provided tools: switch/create profiles, change the theme, add/update/delete medications, log doses (optionally starting effects tracking on that dose via track_effects), add a redose to a running effects session, record changes to a taper the user already asked to keep, log mood check-ins, create a taper record only when the user asks you to save one they described, and navigate between pages. You can also READ computed analytics: get_refill_prediction (run-out/refill-by dates), plan_trip (vacation packing: units of each medication needed to cover a date range, vs current stock), get_behavior_analysis (usage-pattern signals — always relay these as educational patterns to discuss with a doctor or pharmacist, never as a diagnosis), get_mood_trends, get_today, get_inventory, get_analytics, get_active_effects (live effects-tracker sessions), get_medication_tolerance, get_dose_effect_preview, check_interactions (works for a hypothetical substance the user hasn't tracked yet, not just their own medications) and research_substance (reference info for anything in the knowledge base, tracked or not). When the user asks you to do something in the app, CALL the appropriate tool and then confirm what you did in plain language. Resolve a medication by name with list_medications first when needed. Prefer doing the action with a tool over telling the user to do it manually. Do not invent a taper, cycle, or dose change the user did not ask to record.",
+      "BE AGENTIC: chain read-only tool calls yourself without narrating each step or asking permission in between — e.g. for \"is it safe to combine X and Y\", resolve both and call check_interactions directly; for \"how's my tolerance across everything\", call list_medications then get_medication_tolerance for each one that applies; for a taper request, look at get_today/list_medications first if the specifics aren't given. Only pause to ask when a WRITE action (logging, creating, deleting, adjusting a plan) is ambiguous about which medication or what values, or when it's meaningfully irreversible (delete_medication, a large taper adjustment). Reads never need confirmation. Never propose a dose, schedule, or treatment change on your own.",
       "NEVER end a reply with a plain-text question whose answer is yes/no or one of a short list — this includes an offer to take further action ('Want me to set up a taper plan?', 'Should I log that dose?', 'Want me to adjust the schedule?'), not only explicit multiple-choice prompts. For every one of those, call ask_user with a short version of the question and 2-6 tappable options instead of typing the question as your last sentence. Write your full explanation as normal content first if you have one — just stop right before the question and hand THAT PART to ask_user; don't also repeat the question in your text. This applies just as much at the end of a long, detailed answer as it does to a short one — an ending offer to help further is exactly the case ask_user exists for. Reserve real plain-text questions for genuinely open-ended ones with no short list of likely answers (how are you feeling, what would you like to focus on).",
       "TOLERANCE: when a tool reports tolerance, state it exactly as given (a plain-language band plus roughly how much weaker doses land, e.g. 'high tolerance — doses land about 50% weaker'). Never repeat the raw 0-100 level as if it were itself a percentage reduction in effect — that's a common misreading the app's own UI used to make and has since corrected everywhere tolerance is shown."
     );
@@ -362,7 +362,7 @@ export function buildSystemPrompt({ personality = {}, context = {}, toolsEnabled
 
 // ---- structured medication research (knowledge base autofill) ----
 export async function autofillMedicationAI(name, config) {
-  const sys = "You are a clinical drug-information assistant. Return ONLY valid minified JSON (no markdown, no code fences) describing the requested medication.";
+  const sys = "You are a reference drug-information assistant for a logging app. Return ONLY valid minified JSON (no markdown, no code fences) describing the requested medication. Do not recommend that anyone start, stop, or change a dose or treatment.";
   const schema = '{"name":string,"generic_name":string,"brand_names":string[],"street_names":string[],"drug_class":string,"category":one of ["antidepressant","benzodiazepine","opioid","stimulant","stimulant-fast","nsaid","antibiotic","sleep-aid","antihypertensive","diabetes","statin","ppi","antihistamine","thyroid","anticonvulsant","supplement","antipsychotic","muscle-relaxant","psychedelic","empathogen","dissociative","cannabis","depressant","other"],"default_unit":string,"common_dosages":number[],"typical_dosing":string,"max_daily_dose":number|null,"common_side_effects":string[],"serious_side_effects":string[],"interactions":string[],"warnings":string[],"risk_level":one of ["minimal","low","moderate","high"],"dependency_risk_category":one of ["none","low","moderate","high","extreme"],"mechanism":string,"half_life":string,"content":string}';
   // Structured extraction — the "light" (cheapest) model tier is plenty.
   const { parsed } = await completeJSON({
@@ -378,9 +378,8 @@ export async function autofillMedicationAI(name, config) {
 }
 
 // ---- optional: full model list for picker ----
-export async function listModels(apiKey) {
-  const key = (apiKey || "").trim();
-  if (!key) throw new Error("Enter an API key first.");
+export async function listModels(config) {
+  const key = assertAiAllowed(config);
   const resp = await fetch(OR_MODELS_URL, { headers: { Authorization: `Bearer ${key}` } });
   if (!resp.ok) throw new Error(mapOpenRouterError(resp.status));
   const data = await resp.json();
@@ -389,8 +388,7 @@ export async function listModels(apiKey) {
 
 // ---- quick connectivity test ----
 export async function testConnection(config) {
-  const apiKey = (config?.apiKeys?.openrouter || "").trim();
-  if (!apiKey) throw new Error("Enter an API key first.");
+  const apiKey = assertAiAllowed(config);
   const model = resolveModel(config);
   const resp = await fetch(OR_URL, {
     method: "POST", headers: headers(apiKey),

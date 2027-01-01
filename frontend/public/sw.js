@@ -34,6 +34,10 @@ const CORE = [
   "/apple-touch-icon-v2.png",
   "/badge-96-v2.png",
   "/spa-redirect.js",
+  "/privacy.html",
+  "/terms.html",
+  "/disclaimer.html",
+  "/legal.css",
 ];
 
 // Requests that must always hit the network: caching these would make the
@@ -104,7 +108,13 @@ async function handleNavigation(request) {
     const fresh = await fetch(request);
     if (fresh && fresh.ok) {
       const cache = await caches.open(PRECACHE);
-      cache.put("/index.html", fresh.clone());
+      // Only the SPA shell should replace the cached index. Static legal
+      // pages (privacy.html and friends) are separate documents; writing
+      // them over /index.html would break the offline app.
+      let path = "/";
+      try { path = new URL(request.url).pathname; } catch { /* keep default */ }
+      if (path === "/" || path === "/index.html") cache.put("/index.html", fresh.clone());
+      else cache.put(request, fresh.clone());
     }
     return fresh;
   } catch {

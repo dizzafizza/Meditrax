@@ -11,7 +11,7 @@ import { getAiConfig, updateAiConfig, getSettings, getMedications, getAnalytics,
 import { analyzeAll } from "./behavior";
 import { unifyMoodEntries, moodDailySeries, moodTrend } from "./moodAnalytics";
 import { buildDigestPayload, generateDigest } from "./aiInsights";
-import { hasKey, sessionId } from "./ai";
+import { canUseAi, sessionId } from "./ai";
 import { toleranceBand } from "./toleranceEngine";
 import { showLocalNotification, digestNotificationCopy, notificationsAreDetailed } from "./push";
 
@@ -103,7 +103,7 @@ async function deliverDigest(text) {
 export async function maybeRunDigest() {
   try {
     const config = await getAiConfig();
-    if (!hasKey(config) || !isDigestDue(config.digest)) return false;
+    if (!canUseAi(config) || !isDigestDue(config.digest)) return false;
     const { text } = await runDigest({ config });
     await deliverDigest(text);
     return true;
@@ -116,6 +116,7 @@ export async function maybeRunDigest() {
 // it as sent, so a real scheduled digest doesn't also fire moments later
 // for the same period.
 export async function sendDigestNow(config) {
+  if (!canUseAi(config)) throw new Error("AI is off until you review the disclosure and turn AI on.");
   const { text } = await runDigest({ config });
   await deliverDigest(text);
   return text;

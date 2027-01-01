@@ -97,7 +97,7 @@ export function generateTaperSchedule({
     }
     let note = "";
     if (reductionPct > maxReductionWarnPct) {
-      note = `Large reduction (${reductionPct}%). Consider extending the duration.`;
+      note = `This step reduces the recorded dose by ${reductionPct}%. Review the schedule you entered with a doctor or pharmacist.`;
       warnings.push(`Step ${i}: ${note}`);
     }
     steps.push({
@@ -147,12 +147,12 @@ export function suggestTaperParams(med) {
   const risk = (med || {}).risk_level || "low";
   if (["extreme", "high"].includes(dep) || risk === "high") {
     return { method: "hyperbolic", step_interval_days: 14, suggested_weeks: 16, reduction_per_step_pct: 10,
-      rationale: "High dependency risk: a slow hyperbolic taper (~5-10% of current dose every 2 weeks) minimizes withdrawal." };
+      rationale: "Starting values you can change. They are not a recommended taper. Talk to a doctor or pharmacist before changing any medication." };
   }
   if (dep === "moderate" || risk === "moderate") {
     return { method: "hyperbolic", step_interval_days: 7, suggested_weeks: 8, reduction_per_step_pct: 15,
-      rationale: "Moderate risk: a gradual hyperbolic taper over about 8 weeks is reasonable." };
+      rationale: "Starting values you can change. They are not a recommended taper. Talk to a doctor or pharmacist before changing any medication." };
   }
   return { method: "linear", step_interval_days: 7, suggested_weeks: 4, reduction_per_step_pct: 25,
-    rationale: "Lower risk: a linear taper over a few weeks is usually well tolerated." };
+    rationale: "Starting values you can change. They are not a recommended taper. Talk to a doctor or pharmacist before changing any medication." };
 }

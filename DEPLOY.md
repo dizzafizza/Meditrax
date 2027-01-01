@@ -2,9 +2,10 @@
 
 Meditrax is a **fully static, offline-first PWA**. There is no backend to deploy, no
 database, and no server-side secrets — everything runs in the browser and data is
-stored locally on the user's device (IndexedDB). The only external network calls the
-app ever makes are to **OpenRouter**, and only when a user has entered their own API
-key in Settings.
+stored locally on the user's device (IndexedDB). The browser still loads the App
+from GitHub Pages (HTML, JS, CSS, self-hosted fonts, icons) and the service worker
+checks that host for updates. The only third-party API calls are to **OpenRouter**,
+and only after the user turns AI on with their own key.
 
 > The `backend/` folder in this repo is legacy code from an earlier architecture and is
 > **not used** by the deployed app. See [README.md](README.md#architecture) for details.
@@ -66,7 +67,10 @@ enabled per-user, per-device:
 
 1. Get an API key at [openrouter.ai/keys](https://openrouter.ai/keys).
 2. In the deployed app, go to **Settings → AI Assistant** and paste the key.
-3. The key is stored only in that browser's IndexedDB and is sent only to OpenRouter.
+3. Turn **AI features** on after reading the disclosure. Saving a key alone does not
+   send any request.
+4. The key is stored only in that browser's IndexedDB and is sent only to OpenRouter
+   after AI is turned on.
 
 There is nothing to configure at deploy time for this — no repo secrets, no build
 variables. Every user brings (and pays for) their own key.

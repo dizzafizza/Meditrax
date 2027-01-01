@@ -56,6 +56,7 @@ export default function Effects() {
       <PageHeader title="Effects & Journal" subtitle="Mood, effectiveness & notes"
         right={<Button size="sm" className="rounded-xl" onClick={ui.openCheckin} data-testid="effects-checkin-button"><Plus className="h-4 w-4 mr-1" />Check in</Button>} />
       <div className="px-4 space-y-4">
+        <p className="text-xs text-muted-foreground px-1">The effects curve is an estimate drawn from doses you logged and feedback you entered. It does not recommend taking, skipping, or changing a dose. Talk to a doctor or pharmacist before changing any medication.</p>
         {/* Active effects tracker (detailed) */}
         <ActiveEffectsDetail />
 

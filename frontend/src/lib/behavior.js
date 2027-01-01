@@ -16,10 +16,10 @@ export const SAFETY_COPY = {
     "They are not a diagnosis and cannot tell you whether you have a dependency.",
   disclaimer:
     "Meditrax provides educational information only, not medical advice. " +
-    "Never stop or change a medication abruptly — talk to your prescriber or pharmacist first.",
+    "Talk to a doctor or pharmacist before changing any medication.",
   clinician:
-    "If any of this resonates with you, mention it at your next appointment. " +
-    "Prescribers see these patterns often and can adjust your plan safely.",
+    "If any of this resonates with you, mention it to a doctor or pharmacist. " +
+    "These notes describe your logs; they do not recommend changing a dose or schedule.",
   crisis:
     "If you feel unable to control your use, or you're in crisis: contact your doctor, " +
     "call or text 988 (Suicide & Crisis Lifeline, US/Canada), or your local emergency number. " +
@@ -280,7 +280,7 @@ export function analyzeMedication({ med, logs = [], checkins = [], catalogEntry 
   const actions = [];
   if (level !== "none") actions.push({ type: "clinician", text: SAFETY_COPY.clinician });
   if ((level === "elevated" || level === "high") && !taper && !med.is_prn) {
-    actions.push({ type: "taper", text: "A gradual, clinician-supervised taper plan can help — the Taper Planner can model one to discuss with your prescriber.", link: "/taper" });
+    actions.push({ type: "taper", text: "If you and a clinician already agreed on a schedule, you can record it in the Taper Planner.", link: "/taper" });
   }
   if (catalogEntry) actions.push({ type: "knowledge", text: `Read more about ${med.name} in the knowledge base.`, link: `/knowledge/${catalogEntry.id}` });
 

@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import Markdown from "@/components/Markdown";
-import { getAiConfig, getChat, addChatMessage, clearChat, getProfile, getMedications, getToday } from "@/lib/api";
-import { runAssistantLoop, buildSystemPrompt, hasKey, sessionId, ASK_USER_TOOL_SCHEMA } from "@/lib/ai";
+import { getAiConfig, updateAiConfig, getChat, addChatMessage, clearChat, getProfile, getMedications, getToday } from "@/lib/api";
+import { runAssistantLoop, buildSystemPrompt, hasKey, canUseAi, sessionId, ASK_USER_TOOL_SCHEMA } from "@/lib/ai";
+import { grantAiConsentPatch } from "@/lib/aiConsent";
+import AiConsentDialog from "@/components/AiConsentDialog";
 import { getChatSuggestions, FALLBACK_SUGGESTIONS } from "@/lib/chatSuggestions";
 import { useAITools } from "@/context/AIToolsContext";
 import { useProfiles } from "@/context/ProfileContext";
@@ -32,7 +34,10 @@ export default function Assistant() {
   const inputBarRef = useRef(null);
   const { tools, executeTool } = useAITools();
   const { activeId } = useProfiles();
+  const qc = useQueryClient();
   const { data: config } = useQuery({ queryKey: ["aiConfig"], queryFn: getAiConfig });
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentBusy, setConsentBusy] = useState(false);
 
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -48,6 +53,7 @@ export default function Assistant() {
   const [inputBarHeight, setInputBarHeight] = useState(96);
 
   const keyReady = hasKey(config);
+  const aiReady = canUseAi(config);
   const agentMode = config?.advanced !== false;
 
   useEffect(() => {
@@ -60,7 +66,7 @@ export default function Assistant() {
     // (and its ref) doesn't exist on the very first render -- re-running
     // this once keyReady flips true is what actually attaches the observer,
     // not the initial mount.
-  }, [keyReady]);
+  }, [aiReady]);
 
   useEffect(() => {
     getChat(sid.current).then((h) => setMessages(h.map((m) => ({ role: m.role, content: m.content }))));
@@ -77,7 +83,7 @@ export default function Assistant() {
   const { data: chatSuggestions } = useQuery({
     queryKey: ["chatSuggestions"],
     queryFn: () => getChatSuggestions({ config }),
-    enabled: keyReady && messages.length === 0,
+    enabled: aiReady && messages.length === 0,
     placeholderData: FALLBACK_SUGGESTIONS,
     staleTime: 5 * 60000,
   });
@@ -85,7 +91,7 @@ export default function Assistant() {
   async function send(text) {
     const msg = (text ?? input).trim();
     if (!msg || streaming) return;
-    if (!keyReady) return;
+    if (!aiReady) return;
     setInput("");
     setToolEvents([]);
     setQuickReplies([]);
@@ -192,17 +198,17 @@ export default function Assistant() {
       <div className="px-4">
         <div className="rounded-xl bg-[hsl(var(--info-surface))] text-[hsl(var(--info))] px-3 py-2 text-xs flex items-center gap-2">
           <Info className="h-4 w-4 shrink-0" />
-          Educational info only — not a substitute for professional medical advice.
+          Not a medical device. Logging help only — talk to a doctor or pharmacist before changing any medication.
         </div>
       </div>
 
-      <div ref={scrollRef} className={cn("flex-1 overflow-y-auto scroll-y px-4 py-4 space-y-3", keyReady && empty && "flex flex-col")} style={{ paddingBottom: keyReady ? `calc(var(--tabbar-h) + var(--sab) + ${inputBarHeight}px + 12px)` : "24px" }}>
+      <div ref={scrollRef} className={cn("flex-1 overflow-y-auto scroll-y px-4 py-4 space-y-3", aiReady && empty && "flex flex-col")} style={{ paddingBottom: aiReady ? `calc(var(--tabbar-h) + var(--sab) + ${inputBarHeight}px + 12px)` : "24px" }}>
         {!keyReady && (
           <div className="card-soft p-5 text-center mt-6" data-testid="assistant-setup-card">
             <div className="h-16 w-16 mx-auto rounded-3xl bg-primary/12 text-primary flex items-center justify-center"><KeyRound className="h-8 w-8" /></div>
             <h2 className="font-display text-2xl font-semibold mt-4">Connect the assistant</h2>
             <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
-              The assistant runs entirely in your browser using your own OpenRouter API key. Add a key to start chatting and let it help manage your medications.
+              The assistant runs in your browser using your own OpenRouter API key. Add a key, then turn AI on after reading the disclosure. No request is sent until you do.
             </p>
             <Link to="/settings" data-testid="assistant-add-key" className="inline-flex items-center gap-2 mt-4 h-11 px-5 rounded-xl bg-primary text-primary-foreground font-medium pressable">
               <KeyRound className="h-4 w-4" />Add your API key
@@ -211,7 +217,20 @@ export default function Assistant() {
           </div>
         )}
 
-        {keyReady && empty && (
+        {keyReady && !aiReady && (
+          <div className="card-soft p-5 text-center mt-6" data-testid="assistant-consent-card">
+            <div className="h-16 w-16 mx-auto rounded-3xl bg-primary/12 text-primary flex items-center justify-center"><KeyRound className="h-8 w-8" /></div>
+            <h2 className="font-display text-2xl font-semibold mt-4">Turn AI on to continue</h2>
+            <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
+              A key is saved on this device, but AI stays off until you review the disclosure. Turning AI on sends prompts and included data to OpenRouter and the model provider, likely outside Canada.
+            </p>
+            <button type="button" onClick={() => setConsentOpen(true)} data-testid="assistant-review-consent" className="inline-flex items-center gap-2 mt-4 h-11 px-5 rounded-xl bg-primary text-primary-foreground font-medium pressable">
+              Review and turn AI on
+            </button>
+          </div>
+        )}
+
+        {aiReady && empty && (
           // flex-1 + justify-center on this single child of the now-flex
           // scroll container centers it in whatever space is actually
           // available, instead of pinning it near the top with pt-8 and
@@ -222,7 +241,7 @@ export default function Assistant() {
             <div className="h-16 w-16 rounded-3xl bg-primary/12 text-primary flex items-center justify-center"><Sparkles className="h-8 w-8" /></div>
             <h2 className="font-display text-2xl font-semibold mt-4">How can I help?</h2>
             <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-              Ask about your medications, adherence or tapering — or tell me to add a med, log a dose, or change a setting.
+              Ask about your logs and records, or tell me to add a medication, log a dose, or change a setting. I will not recommend changing a dose or treatment.
             </p>
           </div>
         )}
@@ -275,7 +294,7 @@ export default function Assistant() {
         })}
       </div>
 
-      {keyReady && (
+      {aiReady && (
         <div ref={inputBarRef} className="fixed left-0 right-0 z-30" style={{ bottom: "calc(var(--tabbar-h) + var(--sab))" }}>
           <div className="mx-auto max-w-2xl px-3 pb-2">
             {empty && (
@@ -306,6 +325,21 @@ export default function Assistant() {
           </div>
         </div>
       )}
+      <AiConsentDialog
+        open={consentOpen}
+        onOpenChange={setConsentOpen}
+        confirming={consentBusy}
+        onConfirm={async () => {
+          setConsentBusy(true);
+          try {
+            await updateAiConfig(grantAiConsentPatch());
+            await qc.invalidateQueries({ queryKey: ["aiConfig"] });
+            setConsentOpen(false);
+          } finally {
+            setConsentBusy(false);
+          }
+        }}
+      />
     </div>
   );
 }

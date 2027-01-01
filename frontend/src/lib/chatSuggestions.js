@@ -7,12 +7,13 @@
 import { getMedications, getInventory, getTapers, getActiveEffectSessions, getMedicationTolerance } from "./localdb";
 import { generateChatSuggestions } from "./aiInsights";
 import { toleranceBand } from "./toleranceEngine";
+import { canUseAi } from "./aiConsent";
 
 export const FALLBACK_SUGGESTIONS = [
   "Add a new medication",
-  "How do I taper safely?",
+  "Show my taper schedule",
   "Summarize my adherence this month",
-  "Any interactions I should watch for?",
+  "What interactions are listed for my medications?",
 ];
 
 async function buildContext() {
@@ -35,6 +36,7 @@ async function buildContext() {
 }
 
 export async function getChatSuggestions({ config, force = false } = {}) {
+  if (!canUseAi(config)) return FALLBACK_SUGGESTIONS;
   try {
     const context = await buildContext();
     const suggestions = await generateChatSuggestions({ config, context, force });

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useUI } from "@/context/UIContext";
 import ProfileSwitcher from "@/components/ProfileSwitcher";
 import { ActiveEffectsSimple } from "@/components/ActiveEffects";
+import BackupPrompt from "@/components/BackupPrompt";
 import { getToday, getAnalytics, createLog, deleteLog, getLog, getCheckins, getActiveSubstances } from "@/lib/api";
 import { interactionsWith } from "@/lib/interactions";
 import { scheduleAllReminders } from "@/lib/push";
@@ -139,6 +140,8 @@ export default function Today() {
           </div>
         </div>
 
+        <BackupPrompt />
+
         {/* Active effects (simplified) */}
         <ActiveEffectsSimple />
 
@@ -217,7 +220,7 @@ export default function Today() {
         <Link to="/assistant" className="block card-soft p-4 pressable">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-primary/12 text-primary flex items-center justify-center"><Sparkles className="h-5 w-5" /></div>
-            <div className="flex-1"><p className="font-semibold text-sm">Ask the Meditrax assistant</p><p className="text-xs text-muted-foreground">Questions about your meds, tapering or side effects</p></div>
+            <div className="flex-1"><p className="font-semibold text-sm">Ask the Meditrax assistant</p><p className="text-xs text-muted-foreground">Questions about your logs, schedule records, or knowledge base</p></div>
             <ChevronRight className="h-5 w-5 text-muted-foreground" />
           </div>
         </Link>
