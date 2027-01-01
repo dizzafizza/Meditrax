@@ -23,6 +23,7 @@ Notable changes to Meditrax. Format loosely follows
   requests; covers PIPEDA and BC PIPA, cross-border processing, consent and
   withdrawal, deletion, backups, and breach handling. Privacy questions go to
   GitHub Issues, with a note not to post personal health information there.
+  The policy also describes the separate Tally launch waitlist.
 - Taper, cyclic dosing, effects-curve, behaviour-signal, and AI prompt copy
   describe tools the user sets up and records, rather than recommendations to
   change doses, schedules, or treatment.

@@ -45,6 +45,21 @@ describe("privacy policy accuracy", () => {
     expect(text).toMatch(/likely to process request data outside Canada, commonly in the United States/);
   });
 
+  test("describes the Tally launch waitlist as separate from the app", () => {
+    expect(LEGAL_DOCS.privacy.sections.some((s) => s.h === "Launch waitlist")).toBe(true);
+    expect(text).toMatch(/launch waitlist/i);
+    expect(text).toMatch(/tally\.so/);
+    expect(text).toMatch(/not part of the App/);
+    expect(text).toMatch(/email address/);
+    expect(text).toMatch(/optional fields/);
+    expect(text).toMatch(/launch and updates/);
+    expect(text).toMatch(/deleted on request/);
+    expect(text).toMatch(/reply to any waitlist email/);
+    expect(privacyHtml).toMatch(/Launch waitlist/);
+    expect(privacyHtml).toMatch(/tally\.so/);
+    expect(privacyHtml).toMatch(/deleted on request/);
+  });
+
   test("public privacy page is a normal HTML document", () => {
     expect(privacyHtml).toMatch(/<html/i);
     expect(privacyHtml).toMatch(/Privacy Policy/);
