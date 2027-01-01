@@ -7,13 +7,13 @@
 // passed is generated late on the next open rather than skipped entirely --
 // the better trade-off for something meant to summarize a whole day/week
 // rather than mark a single instant.
-import { getAiConfig, updateAiConfig, getMedications, getAnalytics, getInventory, getCheckins, getKnowledge, getTapers, getLogs, getActiveEffectSessions, getMedicationTolerance, describeActiveSession, addChatMessage } from "./localdb";
+import { getAiConfig, updateAiConfig, getSettings, getMedications, getAnalytics, getInventory, getCheckins, getKnowledge, getTapers, getLogs, getActiveEffectSessions, getMedicationTolerance, describeActiveSession, addChatMessage } from "./localdb";
 import { analyzeAll } from "./behavior";
 import { unifyMoodEntries, moodDailySeries, moodTrend } from "./moodAnalytics";
 import { buildDigestPayload, generateDigest } from "./aiInsights";
 import { hasKey, sessionId } from "./ai";
 import { toleranceBand } from "./toleranceEngine";
-import { showLocalNotification } from "./push";
+import { showLocalNotification, digestNotificationCopy, notificationsAreDetailed } from "./push";
 
 const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -89,8 +89,9 @@ export async function runDigest({ config, customPrompt } = {}) {
 async function deliverDigest(text) {
   await addChatMessage(sessionId(), "assistant", text);
   await updateAiConfig({ digest: { last_generated_at: new Date().toISOString() } });
-  const firstLine = text.split("\n").map((l) => l.replace(/^#+\s*/, "").trim()).find(Boolean) || "Your digest is ready";
-  showLocalNotification("Meditrax digest", firstLine.slice(0, 150), { tag: "meditrax-digest", url: "/assistant" }).catch(() => {});
+  const settings = await getSettings();
+  const { title, body } = digestNotificationCopy(text, notificationsAreDetailed(settings));
+  Promise.resolve(showLocalNotification(title, body, { tag: "meditrax-digest", url: "/assistant" })).catch(() => {});
 }
 
 // Checked on every app open/foreground (see App.js) -- generates and

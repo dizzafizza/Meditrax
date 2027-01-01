@@ -69,7 +69,7 @@ const DEFAULT_AI_CONFIG = {
 
 const DEFAULT_SETTINGS = {
   theme: "system", time_format: "12h",
-  notifications: { enabled: true, lead_minutes: 0 },
+  notifications: { enabled: true, lead_minutes: 0, detailed: false },
   quiet_hours: { enabled: false, start: "22:00", end: "07:00" },
   refill_threshold_days: 7,
   refill_lead_days: 3,
@@ -147,8 +147,30 @@ export async function deleteProfile(id) {
 }
 
 // ---- settings / ai config ----
-export async function getSettings() { await ensureInit(); return { ...DEFAULT_SETTINGS, ...((await store.getItem("appSettings")) || {}) }; }
-export async function updateSettings(patch) { await ensureInit(); const s = await getSettings(); const merged = { ...s, ...patch }; await store.setItem("appSettings", merged); return merged; }
+export async function getSettings() {
+  await ensureInit();
+  const stored = (await store.getItem("appSettings")) || {};
+  // Nested merge so a newly added default (e.g. notifications.detailed)
+  // still applies for people who already have a saved settings object.
+  return {
+    ...DEFAULT_SETTINGS,
+    ...stored,
+    notifications: { ...DEFAULT_SETTINGS.notifications, ...(stored.notifications || {}) },
+    quiet_hours: { ...DEFAULT_SETTINGS.quiet_hours, ...(stored.quiet_hours || {}) },
+  };
+}
+export async function updateSettings(patch) {
+  await ensureInit();
+  const s = await getSettings();
+  const merged = {
+    ...s,
+    ...patch,
+    notifications: { ...s.notifications, ...(patch.notifications || {}) },
+    quiet_hours: { ...s.quiet_hours, ...(patch.quiet_hours || {}) },
+  };
+  await store.setItem("appSettings", merged);
+  return merged;
+}
 export async function getAiConfig() { await ensureInit(); const c = (await store.getItem("aiConfig")) || {}; return { ...DEFAULT_AI_CONFIG, ...c, apiKeys: { ...DEFAULT_AI_CONFIG.apiKeys, ...(c.apiKeys || {}) }, personality: { ...DEFAULT_AI_CONFIG.personality, ...(c.personality || {}) }, modelTiers: { ...DEFAULT_AI_CONFIG.modelTiers, ...(c.modelTiers || {}) }, digest: { ...DEFAULT_AI_CONFIG.digest, ...(c.digest || {}) } }; }
 export async function updateAiConfig(patch) { await ensureInit(); const c = await getAiConfig(); const merged = { ...c, ...patch, apiKeys: { ...c.apiKeys, ...(patch.apiKeys || {}) }, personality: { ...c.personality, ...(patch.personality || {}) }, modelTiers: { ...c.modelTiers, ...(patch.modelTiers || {}) }, digest: { ...c.digest, ...(patch.digest || {}) } }; await store.setItem("aiConfig", merged); return merged; }
 
