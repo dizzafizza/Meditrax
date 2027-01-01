@@ -51,13 +51,25 @@ describe("privacy policy accuracy", () => {
     expect(text).toMatch(/tally\.so/);
     expect(text).toMatch(/not part of the App/);
     expect(text).toMatch(/email address/);
-    expect(text).toMatch(/optional fields/);
-    expect(text).toMatch(/launch and updates/);
-    expect(text).toMatch(/deleted on request/);
-    expect(text).toMatch(/reply to any waitlist email/);
+    expect(text).toMatch(/optional first name/);
+    expect(text).toMatch(/audience/);
+    expect(text).toMatch(/general tracking categories/);
+    expect(text).toMatch(/not health records/);
+    expect(text).toMatch(/stored by Tally/);
+    expect(text).toMatch(/launch news and updates/);
+    expect(text).toMatch(/reply to any Meditrax update email from the signup address/);
+    expect(text).toMatch(/within 30 days/);
+    expect(text).toMatch(/Deletion is manual/);
+    expect(text).toMatch(/GitHub Issues remain the general contact route/);
     expect(privacyHtml).toMatch(/Launch waitlist/);
     expect(privacyHtml).toMatch(/tally\.so/);
-    expect(privacyHtml).toMatch(/deleted on request/);
+    expect(privacyHtml).toMatch(/optional first name/);
+    expect(privacyHtml).toMatch(/within 30 days/);
+    expect(privacyHtml).toMatch(/Deletion is manual/);
+    expect(text).not.toMatch(/optional fields the person chooses to fill in/);
+    expect(privacyHtml).not.toMatch(/optional fields the person chooses to fill in/);
+    expect(text).not.toMatch(/deleted on request/);
+    expect(privacyHtml).not.toMatch(/deleted on request/);
   });
 
   test("public privacy page is a normal HTML document", () => {

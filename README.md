@@ -5,6 +5,7 @@ inventory, adherence, mood, and medication risk. No account, no server, no track
 Your data stays on your device. Optional AI, once you turn it on, sends request data to OpenRouter with your own key.
 
 **Live app:** deployed via GitHub Pages (see [DEPLOY.md](DEPLOY.md)).
+**Launch page:** [https://www.meditrax.ca/welcome](https://www.meditrax.ca/welcome).
 
 ---
 
@@ -160,6 +161,10 @@ to configure.
   or the public page `/disclaimer.html`).
 - Privacy Policy: in-app at `/legal/privacy`, public web page at
   [https://meditrax.ca/privacy.html](https://meditrax.ca/privacy.html).
+- Launch landing page: `/welcome` (`frontend/public/welcome.html`). The
+  Tally waitlist URL is the `data-waitlist-form-url` attribute on `<html>`
+  in that file. Leave it empty to hide the waitlist buttons and Waitlist
+  CTA section.
 
 ## Contributing
 

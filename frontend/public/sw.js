@@ -17,7 +17,7 @@
 // of "no issues" this is meant to avoid. If the prompt is ignored, the waiting
 // worker activates on its own the next time the app is fully closed and
 // reopened, which is standard PWA behavior.
-const VERSION = "v4";
+const VERSION = "v5";
 const PRECACHE = `meditrax-precache-${VERSION}`;
 const RUNTIME = `meditrax-runtime-${VERSION}`;
 const KEEP = [PRECACHE, RUNTIME];
@@ -38,7 +38,33 @@ const CORE = [
   "/terms.html",
   "/disclaimer.html",
   "/legal.css",
+  "/welcome.html",
+  "/welcome.css",
+  "/welcome.js",
+  "/og-welcome.png",
+  "/fonts/fraunces-latin-opsz-normal.woff2",
+  "/fonts/fraunces-latin-ext-opsz-normal.woff2",
+  "/fonts/manrope-latin-wght-normal.woff2",
+  "/fonts/manrope-latin-ext-wght-normal.woff2",
 ];
+
+// Static documents that must never fall through to the SPA shell.
+// GitHub Pages pretty-URLs /welcome.html as /welcome.
+const STATIC_DOCUMENTS = {
+  "/welcome": "/welcome.html",
+  "/welcome/": "/welcome.html",
+  "/welcome.html": "/welcome.html",
+  "/privacy": "/privacy.html",
+  "/privacy.html": "/privacy.html",
+  "/terms": "/terms.html",
+  "/terms.html": "/terms.html",
+  "/disclaimer": "/disclaimer.html",
+  "/disclaimer.html": "/disclaimer.html",
+};
+
+function staticDocumentFor(pathname) {
+  return STATIC_DOCUMENTS[pathname] || null;
+}
 
 // Requests that must always hit the network: caching these would make the
 // app unable to notice its own updates.
@@ -104,21 +130,31 @@ self.addEventListener("message", (event) => {
 // a copy of index.html — that response is returned as-is but deliberately not
 // written over the cached shell, since it carries a 404 status.
 async function handleNavigation(request) {
+  let path = "/";
+  try { path = new URL(request.url).pathname; } catch { /* keep default */ }
+  const staticDoc = staticDocumentFor(path);
+
   try {
     const fresh = await fetch(request);
     if (fresh && fresh.ok) {
       const cache = await caches.open(PRECACHE);
       // Only the SPA shell should replace the cached index. Static legal
-      // pages (privacy.html and friends) are separate documents; writing
+      // pages and the /welcome landing page are separate documents; writing
       // them over /index.html would break the offline app.
-      let path = "/";
-      try { path = new URL(request.url).pathname; } catch { /* keep default */ }
       if (path === "/" || path === "/index.html") cache.put("/index.html", fresh.clone());
+      else if (staticDoc) cache.put(staticDoc, fresh.clone());
       else cache.put(request, fresh.clone());
     }
     return fresh;
   } catch {
     const cache = await caches.open(PRECACHE);
+    if (staticDoc) {
+      const page = (await cache.match(staticDoc)) || (await cache.match(request));
+      if (page) return page;
+      return new Response("<h1>Offline</h1><p>Reopen once you have a connection.</p>", {
+        status: 503, headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
     const shell = (await cache.match("/index.html")) || (await cache.match("/"));
     if (shell) return shell;
     return new Response("<h1>Offline</h1><p>Reopen once you have a connection.</p>", {

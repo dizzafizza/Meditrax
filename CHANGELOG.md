@@ -3,6 +3,23 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2027-01-01 — Launch landing page at /welcome
+
+### Added
+- **Public launch landing page.** `/welcome` is a static HTML page with the
+  approved launch copy, self-hosted fonts, Open Graph tags, and a link into
+  the app. The installed app still opens at `/` (Today). The waitlist buttons
+  go to the Tally form at `https://tally.so/r/rDVbXN`.
+
+### Changed
+- Privacy Policy waitlist section now matches the Tally form: email address,
+  optional first name, audience, and general tracking categories (not health
+  records), stored by Tally, used only for launch news and updates. Deletion
+  is by reply from the signup address, within 30 days, and is manual. GitHub
+  Issues remain the general contact route.
+- The service worker serves `/welcome` and the public legal pages as their
+  own documents, including offline, instead of falling back to the SPA shell.
+
 ## 2027-01-01 — Flagged Premium unlock (off by default)
 
 ### Added
