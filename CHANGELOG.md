@@ -3,6 +3,24 @@
 Notable changes to Meditrax. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2027-01-01 — Backups no longer leak API keys
+
+### Fixed
+- **Default exports included the OpenRouter API key in plaintext.** Backups
+  are health-data files people may share or store anywhere; the default
+  export now strips API keys and other secrets. Non-secret assistant
+  settings (model, personality, digest) still travel with the backup.
+- **Restoring a backup wiped a key already saved on the device.** A
+  secret-stripped (or otherwise keyless) backup now leaves the device key
+  in place. Older backups that still contain a key continue to import, and
+  restore that key when the device does not already have one.
+
+### Added
+- **Optional password-encrypted backups.** Settings → Encrypted export
+  wraps a full backup (including the API key) with Web Crypto AES-GCM and
+  PBKDF2. Import detects the encrypted file and asks for the password.
+  Plain backups still export and import as before.
+
 ## 2027-01-01 — Pinch-zoom, a lock-screen privacy default, CSP, and one-finger scrolling
 
 ### Fixed

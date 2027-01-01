@@ -11,12 +11,14 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSettings, updateSettings, exportData, importData, testPush, getAiConfig, updateAiConfig } from "@/lib/api";
+import { encryptBackup, decryptBackup, isEncryptedBackup, assertBackupPassword, MIN_BACKUP_PASSWORD_LENGTH } from "@/lib/backupCrypto";
 import { testConnection, CURATED_MODELS, TASK_TIER_DEFAULTS, TIER_LABELS } from "@/lib/ai";
 import { sendDigestNow } from "@/lib/digest";
 import { useTheme } from "@/context/ThemeContext";
 import { pushStatus, enablePush, disablePush, isIOS, isStandalone, showLocalNotification, scheduleAllReminders } from "@/lib/push";
 import { cn } from "@/lib/utils";
-import { Bell, Sun, Moon, Monitor, Download, Upload, ShieldCheck, Smartphone, Send, Sparkles, KeyRound, Eye, EyeOff, Bot, Wand2, CheckCircle2, Globe, CalendarClock } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Bell, Sun, Moon, Monitor, Download, Upload, ShieldCheck, Smartphone, Send, Sparkles, KeyRound, Eye, EyeOff, Bot, Wand2, CheckCircle2, Globe, CalendarClock, Lock } from "lucide-react";
 
 const PERSONAS = [
   { v: "supportive", l: "Supportive companion" },
@@ -42,6 +44,14 @@ export default function Settings() {
   const { data: aiConfig } = useQuery({ queryKey: ["aiConfig"], queryFn: getAiConfig });
   const [push, setPush] = useState({ supported: false, permission: "default", subscribed: false });
   const fileRef = useRef(null);
+  const [encryptOpen, setEncryptOpen] = useState(false);
+  const [encryptPassword, setEncryptPassword] = useState("");
+  const [encryptConfirm, setEncryptConfirm] = useState("");
+  const [encryptBusy, setEncryptBusy] = useState(false);
+  const [decryptOpen, setDecryptOpen] = useState(false);
+  const [decryptPassword, setDecryptPassword] = useState("");
+  const [decryptBusy, setDecryptBusy] = useState(false);
+  const [pendingEncrypted, setPendingEncrypted] = useState(null);
 
   // local AI form state
   const [ai, setAi] = useState(null);
@@ -107,14 +117,63 @@ export default function Settings() {
     catch { toast.error("Enable notifications first"); }
   }
 
-  async function doExport() {
-    const data = await exportData();
+  function downloadJson(data, filename) {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `meditrax-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function afterImport() {
+    // A restore can change literally every piece of data the app shows --
+    // profiles, meds, logs, sessions, learned models, the catalog -- so
+    // invalidate everything rather than maintaining a list that goes
+    // stale each time a query key is added.
+    qc.invalidateQueries();
+    // Imported reminders should actually fire without waiting for the next
+    // organic reschedule trigger.
+    scheduleAllReminders().catch(() => {});
+    toast.success("Data imported");
+  }
+
+  async function doExport() {
+    const data = await exportData();
+    downloadJson(data, `meditrax-backup-${new Date().toISOString().slice(0, 10)}.json`);
     toast.success("Backup downloaded");
   }
+
+  function closeEncryptDialog() {
+    setEncryptOpen(false);
+    setEncryptPassword("");
+    setEncryptConfirm("");
+    setEncryptBusy(false);
+  }
+
+  async function doEncryptedExport(e) {
+    e?.preventDefault?.();
+    setEncryptBusy(true);
+    try {
+      const password = assertBackupPassword(encryptPassword, { confirm: encryptConfirm });
+      // Encrypted backups are the one export that may carry the API key,
+      // because the file is unreadable without the password.
+      const data = await exportData({ includeSecrets: true });
+      const envelope = await encryptBackup(data, password);
+      downloadJson(envelope, `meditrax-backup-encrypted-${new Date().toISOString().slice(0, 10)}.json`);
+      closeEncryptDialog();
+      toast.success("Encrypted backup downloaded");
+    } catch (err) {
+      toast.error(err?.message || "Could not create encrypted backup");
+      setEncryptBusy(false);
+    }
+  }
+
+  function closeDecryptDialog() {
+    setDecryptOpen(false);
+    setDecryptPassword("");
+    setDecryptBusy(false);
+    setPendingEncrypted(null);
+  }
+
   async function doImport(e) {
     const input = e.target;
     const file = input.files?.[0]; if (!file) return;
@@ -122,20 +181,33 @@ export default function Settings() {
       const text = await file.text();
       let json;
       try { json = JSON.parse(text); } catch { throw new Error("Invalid backup file"); }
+      if (isEncryptedBackup(json)) {
+        setPendingEncrypted(json);
+        setDecryptPassword("");
+        setDecryptOpen(true);
+        return;
+      }
       await importData(json);
-      // A restore can change literally every piece of data the app shows --
-      // profiles, meds, logs, sessions, learned models, the catalog -- so
-      // invalidate everything rather than maintaining a list that goes
-      // stale each time a query key is added.
-      qc.invalidateQueries();
-      // Imported reminders should actually fire without waiting for the next
-      // organic reschedule trigger.
-      scheduleAllReminders().catch(() => {});
-      toast.success("Data imported");
+      await afterImport();
     } catch (err) {
       toast.error(err?.message || "Invalid backup file");
     } finally {
       input.value = ""; // allow re-selecting the same file after a failure
+    }
+  }
+
+  async function doDecryptImport(e) {
+    e?.preventDefault?.();
+    if (!pendingEncrypted) return;
+    setDecryptBusy(true);
+    try {
+      const data = await decryptBackup(pendingEncrypted, decryptPassword);
+      await importData(data);
+      closeDecryptDialog();
+      await afterImport();
+    } catch (err) {
+      toast.error(err?.message || "Could not restore encrypted backup");
+      setDecryptBusy(false);
     }
   }
 
@@ -403,10 +475,93 @@ export default function Settings() {
           <div className="grid grid-cols-2 gap-3">
             <Button variant="secondary" className="rounded-xl" onClick={doExport} data-testid="export-button"><Download className="h-4 w-4 mr-1" />Export</Button>
             <Button variant="secondary" className="rounded-xl" onClick={() => fileRef.current?.click()} data-testid="import-button"><Upload className="h-4 w-4 mr-1" />Import</Button>
-            <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={doImport} />
+            <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={doImport} />
           </div>
-          <p className="text-[11px] text-muted-foreground mt-2">Everything is stored locally on this device. Export regularly to back up across profiles.</p>
+          <Button variant="secondary" className="w-full rounded-xl mt-3" onClick={() => setEncryptOpen(true)} data-testid="export-encrypted-button">
+            <Lock className="h-4 w-4 mr-1" />Encrypted export
+          </Button>
+          <p className="text-[11px] text-muted-foreground mt-2">Everything is stored locally on this device. Export regularly to back up across profiles. Default backups omit API keys and other secrets; restoring one keeps a key already saved on this device. Use an encrypted export if you also want the key included.</p>
         </div>
+
+        <Dialog open={encryptOpen} onOpenChange={(open) => { if (!open) closeEncryptDialog(); else setEncryptOpen(true); }}>
+          <DialogContent className="max-w-md rounded-2xl max-h-[min(90dvh,calc(100dvh-2rem))] overflow-y-auto">
+            <form onSubmit={doEncryptedExport} className="space-y-4">
+              <DialogHeader>
+                <DialogTitle>Encrypted backup</DialogTitle>
+                <DialogDescription>
+                  Protect this backup with a password. The file includes your health data and API key, and cannot be restored without the password. Meditrax cannot recover a forgotten password.
+                </DialogDescription>
+              </DialogHeader>
+              <div>
+                <Label htmlFor="encrypt-backup-password" className="text-xs text-muted-foreground">Password</Label>
+                <Input
+                  id="encrypt-backup-password"
+                  data-testid="encrypt-backup-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={encryptPassword}
+                  onChange={(e) => setEncryptPassword(e.target.value)}
+                  className="h-11 rounded-xl mt-1"
+                  minLength={MIN_BACKUP_PASSWORD_LENGTH}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="encrypt-backup-confirm" className="text-xs text-muted-foreground">Confirm password</Label>
+                <Input
+                  id="encrypt-backup-confirm"
+                  data-testid="encrypt-backup-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  value={encryptConfirm}
+                  onChange={(e) => setEncryptConfirm(e.target.value)}
+                  className="h-11 rounded-xl mt-1"
+                  minLength={MIN_BACKUP_PASSWORD_LENGTH}
+                  required
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">Use at least {MIN_BACKUP_PASSWORD_LENGTH} characters. Store the password somewhere safe — it is not saved in the app.</p>
+              <DialogFooter>
+                <Button type="button" variant="secondary" className="rounded-xl" onClick={closeEncryptDialog} disabled={encryptBusy}>Cancel</Button>
+                <Button type="submit" className="rounded-xl" disabled={encryptBusy} data-testid="encrypt-backup-submit">
+                  {encryptBusy ? "Encrypting…" : "Download encrypted backup"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={decryptOpen} onOpenChange={(open) => { if (!open) closeDecryptDialog(); }}>
+          <DialogContent className="max-w-md rounded-2xl max-h-[min(90dvh,calc(100dvh-2rem))] overflow-y-auto">
+            <form onSubmit={doDecryptImport} className="space-y-4">
+              <DialogHeader>
+                <DialogTitle>Encrypted backup</DialogTitle>
+                <DialogDescription>
+                  This file is password-protected. Enter the password used when it was exported.
+                </DialogDescription>
+              </DialogHeader>
+              <div>
+                <Label htmlFor="decrypt-backup-password" className="text-xs text-muted-foreground">Password</Label>
+                <Input
+                  id="decrypt-backup-password"
+                  data-testid="decrypt-backup-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={decryptPassword}
+                  onChange={(e) => setDecryptPassword(e.target.value)}
+                  className="h-11 rounded-xl mt-1"
+                  required
+                />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="secondary" className="rounded-xl" onClick={closeDecryptDialog} disabled={decryptBusy}>Cancel</Button>
+                <Button type="submit" className="rounded-xl" disabled={decryptBusy} data-testid="decrypt-backup-submit">
+                  {decryptBusy ? "Restoring…" : "Restore backup"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
 
         {/* Disclaimer */}
         <div className="rounded-2xl bg-muted/50 border border-border p-4">
