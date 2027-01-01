@@ -26,7 +26,7 @@ const DOCS = {
         h: "What data the app stores locally",
         p: [
           "Medications and schedules, dose logs (including amounts, times, mood, effectiveness ratings and notes), mood check-ins, effect-tracking sessions and the per-medication timing models learned from them, inventory counts, taper and cyclic dosing plans, family profiles and health details you enter (allergies, conditions, emergency contacts), app settings, AI assistant configuration (including your API key), and AI chat history. All of it stays in IndexedDB on this device.",
-          "Because storage is local, clearing your browser data, uninstalling the app, or losing the device deletes your data. Use Settings → Export to make your own backups — the backup file is created on your device and saved wherever you choose.",
+          "Because storage is local, clearing your browser data, uninstalling the app, or losing the device deletes your data. Use Settings → Export to make your own backups — the backup file is created on your device and saved wherever you choose. Default backups omit your API key and other secrets. Restoring a default backup does not wipe a key already saved on this device. An optional password-encrypted export can include the key.",
         ],
       },
       {
@@ -76,7 +76,7 @@ const DOCS = {
         h: "Your rights under GDPR, CCPA/CPRA and other privacy laws",
         p: [
           "Because Meditrax never receives, stores, or has access to your personal data, there is nothing on our side to request, correct, delete, or export — you already hold the only copy, and every right below is exercised directly in the App rather than through a request to us:",
-          "• Access & portability (GDPR Art. 15/20, CCPA \"right to know\"): Settings → Export gives you a complete, machine-readable copy of your data at any time.",
+          "• Access & portability (GDPR Art. 15/20, CCPA \"right to know\"): Settings → Export gives you a machine-readable copy of your health data at any time. API keys are left out of that default file so a shared backup cannot leak them.",
           "• Rectification (GDPR Art. 16): edit any record directly in the App.",
           "• Erasure (GDPR \"right to be forgotten\", CCPA \"right to delete\"): delete a profile, or clear the App's site data / uninstall it, to permanently remove everything.",
           "• Restriction & objection (GDPR Art. 18/21): simply stop using a feature — nothing continues to run or process data in the background.",
@@ -88,7 +88,7 @@ const DOCS = {
       {
         h: "Your control",
         p: [
-          "Export your data at any time (Settings → Export). Delete everything by deleting profiles, clearing browser site data, or uninstalling the app. There is no copy on our side to request or delete — you hold the only copy.",
+          "Export your data at any time (Settings → Export). Default backups omit API keys; use Encrypted export if you want a password-protected file that can also carry the key. Delete everything by deleting profiles, clearing browser site data, or uninstalling the app. There is no copy on our side to request or delete — you hold the only copy.",
         ],
       },
       {

@@ -13,7 +13,13 @@ jest.mock("localforage", () => {
   };
 });
 
+import { webcrypto } from "crypto";
 import * as db from "../localdb";
+import { encryptBackup, decryptBackup } from "../backupCrypto";
+
+if (!globalThis.crypto?.subtle) {
+  Object.defineProperty(globalThis, "crypto", { value: webcrypto });
+}
 
 async function seedMed(name) {
   return db.createMedication({
@@ -121,5 +127,74 @@ describe("legacy v1 import (single-profile, collections at top level)", () => {
     expect(meds.find((m) => m.id === "v1med")?.name).toBe("LegacyMed");
     const reminders = await db.getReminders();
     expect(Array.isArray(reminders)).toBe(true);
+  });
+});
+
+describe("secrets stay out of default backups", () => {
+  const DEVICE_KEY = "sk-or-v1-device-secret-do-not-export";
+
+  test("default export omits API keys and other secrets, but keeps non-secret AI settings", async () => {
+    await db.updateAiConfig({
+      apiKeys: { openrouter: DEVICE_KEY, anthropic: "sk-ant-secret", gemini: "gem-secret" },
+      personality: { name: "Helper" },
+    });
+    const backup = await db.exportData();
+    const dumped = JSON.stringify(backup);
+    expect(dumped).not.toContain(DEVICE_KEY);
+    expect(dumped).not.toContain("sk-ant-secret");
+    expect(dumped).not.toContain("gem-secret");
+    expect(backup.aiConfig.apiKeys.openrouter).toBe("");
+    expect(backup.aiConfig.apiKeys.anthropic).toBe("");
+    expect(backup.aiConfig.apiKeys.gemini).toBe("");
+    expect(backup.aiConfig.personality.name).toBe("Helper");
+    // The live key on the device is unchanged by exporting.
+    expect((await db.getAiConfig()).apiKeys.openrouter).toBe(DEVICE_KEY);
+  });
+
+  test("includeSecrets is opt-in and used only for encrypted backups", async () => {
+    await db.updateAiConfig({ apiKeys: { openrouter: DEVICE_KEY } });
+    const secretBackup = await db.exportData({ includeSecrets: true });
+    expect(secretBackup.aiConfig.apiKeys.openrouter).toBe(DEVICE_KEY);
+  });
+
+  test("restoring a default backup does not wipe a key already saved on the device", async () => {
+    await db.updateAiConfig({ apiKeys: { openrouter: DEVICE_KEY }, model: "openrouter/auto" });
+    const backup = await db.exportData();
+    backup.aiConfig.personality = { ...(backup.aiConfig.personality || {}), name: "FromBackup" };
+    await db.importData(backup);
+    const config = await db.getAiConfig();
+    expect(config.apiKeys.openrouter).toBe(DEVICE_KEY);
+    expect(config.personality.name).toBe("FromBackup");
+  });
+
+  test("an old backup that still contains a key restores that key when the device has none", async () => {
+    await db.updateAiConfig({ apiKeys: { openrouter: "" } });
+    const legacy = await db.exportData({ includeSecrets: true });
+    legacy.aiConfig.apiKeys.openrouter = "sk-or-v1-from-old-backup";
+    await db.importData(legacy);
+    expect((await db.getAiConfig()).apiKeys.openrouter).toBe("sk-or-v1-from-old-backup");
+  });
+
+  test("importData refuses an encrypted envelope so a password is required first", async () => {
+    await expect(db.importData({
+      format: "meditrax-encrypted-backup",
+      ciphertext: "abc",
+    })).rejects.toThrow(/password-protected/i);
+  });
+
+  test("an encrypted backup round-trips health data and the API key", async () => {
+    const med = await seedMed("EncryptedMed");
+    await db.updateAiConfig({ apiKeys: { openrouter: DEVICE_KEY } });
+    const envelope = await encryptBackup(await db.exportData({ includeSecrets: true }), "backup-pass");
+    expect(JSON.stringify(envelope)).not.toContain(DEVICE_KEY);
+
+    await db.deleteMedication(med.id);
+    await db.updateAiConfig({ apiKeys: { openrouter: "" } });
+    expect((await db.getMedications()).find((m) => m.id === med.id)).toBeUndefined();
+
+    const restored = await decryptBackup(envelope, "backup-pass");
+    await db.importData(restored);
+    expect((await db.getMedications()).find((m) => m.id === med.id)?.name).toBe("EncryptedMed");
+    expect((await db.getAiConfig()).apiKeys.openrouter).toBe(DEVICE_KEY);
   });
 });

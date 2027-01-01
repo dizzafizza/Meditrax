@@ -1739,10 +1739,25 @@ export async function getAnalytics(days = 30) {
 }
 
 // ---- export / import ----
-export async function exportData() {
+const EMPTY_API_KEYS = { ...DEFAULT_AI_CONFIG.apiKeys };
+
+function apiKeysHaveSecret(apiKeys) {
+  if (!apiKeys || typeof apiKeys !== "object" || Array.isArray(apiKeys)) return false;
+  return Object.values(apiKeys).some((v) => typeof v === "string" && v.trim());
+}
+
+// Default backups are health-data files people may share or store anywhere,
+// so secrets never ride along. Encrypted backups opt in via includeSecrets.
+export function redactAiConfigSecrets(aiConfig) {
+  if (!aiConfig || typeof aiConfig !== "object" || Array.isArray(aiConfig)) return aiConfig;
+  return { ...aiConfig, apiKeys: { ...EMPTY_API_KEYS } };
+}
+
+export async function exportData({ includeSecrets = false } = {}) {
   await ensureInit();
   const profiles = await getArr("profiles");
-  const data = { version: 2, exported_at: nowIso(), profiles, activeProfileId: _activeId, appSettings: await getSettings(), aiConfig: await getAiConfig(), catalog: await getArr("catalog"), profileData: {} };
+  const aiConfig = await getAiConfig();
+  const data = { version: 2, exported_at: nowIso(), profiles, activeProfileId: _activeId, appSettings: await getSettings(), aiConfig: includeSecrets ? aiConfig : redactAiConfigSecrets(aiConfig), catalog: await getArr("catalog"), profileData: {} };
   for (const p of profiles) {
     data.profileData[p.id] = {};
     for (const coll of PROFILE_COLLECTIONS) data.profileData[p.id][coll] = (await store.getItem(`p:${p.id}:${coll}`)) || [];
@@ -1759,6 +1774,7 @@ export async function exportData() {
 export async function importData(payload) {
   await ensureInit();
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Not a Meditrax backup file");
+  if (payload.format === "meditrax-encrypted-backup") throw new Error("This backup is password-protected. Enter the password to restore it.");
   const isV2 = Array.isArray(payload.profiles) && payload.profileData && typeof payload.profileData === "object";
   const isV1 = !payload.profileData && Array.isArray(payload.medications);
   if (!isV2 && !isV1) throw new Error("Not a Meditrax backup file");
@@ -1768,7 +1784,18 @@ export async function importData(payload) {
   }
 
   if (payload.appSettings && typeof payload.appSettings === "object" && !Array.isArray(payload.appSettings)) await store.setItem("appSettings", payload.appSettings);
-  if (payload.aiConfig && typeof payload.aiConfig === "object" && !Array.isArray(payload.aiConfig)) await store.setItem("aiConfig", payload.aiConfig);
+  if (payload.aiConfig && typeof payload.aiConfig === "object" && !Array.isArray(payload.aiConfig)) {
+    // A default (secret-stripped) backup — or an older file whose keys were
+    // cleared — must not wipe a key already saved on this device. Old backups
+    // that still contain keys restore them when the backup actually has one.
+    const incoming = payload.aiConfig;
+    const existing = (await store.getItem("aiConfig")) || {};
+    const merged = { ...incoming };
+    if (!apiKeysHaveSecret(incoming.apiKeys) && apiKeysHaveSecret(existing.apiKeys)) {
+      merged.apiKeys = { ...EMPTY_API_KEYS, ...existing.apiKeys };
+    }
+    await store.setItem("aiConfig", merged);
+  }
   if (Array.isArray(payload.catalog) && payload.catalog.length) await setArr("catalog", payload.catalog);
 
   if (isV2) {

@@ -64,7 +64,7 @@ Your data stays on your device.
 - **Family profiles** — track medications for multiple people, each with isolated
   data.
 - **Reminders** — local, on-device dose reminders (no push server).
-- **Export / Import** — a portable JSON backup you control; no cloud sync.
+- **Export / Import** — a portable JSON backup you control; no cloud sync. Default backups omit API keys; an optional password-encrypted export can include them.
 - **Privacy Policy, Terms of Use, and Medical Disclaimer** — in-app, under
   **More → Legal** (and linked from Settings), written to match what the app actually
   does.
@@ -139,6 +139,9 @@ to configure.
 
 - All personal data (medications, logs, mood check-ins, health profile) stays in
   IndexedDB on your device. There is no account and no server-side copy.
+- Default backups never include API keys or other secrets. Restoring a default
+  backup keeps a key already saved on the device. An optional password-encrypted
+  backup (Web Crypto AES-GCM) can carry the key for a move to another device.
 - AI features are opt-in and require your own OpenRouter key; without one, every
   deterministic feature (inventory, predictions, adherence, mood trends, behaviour
   signals) still works fully offline.
