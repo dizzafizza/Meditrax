@@ -12,7 +12,11 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSettings, updateSettings, exportData, importData, testPush, getAiConfig, updateAiConfig } from "@/lib/api";
 import { encryptBackup, decryptBackup, isEncryptedBackup, assertBackupPassword, MIN_BACKUP_PASSWORD_LENGTH } from "@/lib/backupCrypto";
-import { testConnection, CURATED_MODELS, TASK_TIER_DEFAULTS, TIER_LABELS } from "@/lib/ai";
+import { testConnection, canUseAi, hasAiConsent, CURATED_MODELS, TASK_TIER_DEFAULTS, TIER_LABELS } from "@/lib/ai";
+import { grantAiConsentPatch, withdrawAiConsentPatch } from "@/lib/aiConsent";
+import AiConsentDialog from "@/components/AiConsentDialog";
+import { MEDICAL_CHANGE_REMINDER, MEDICAL_DEVICE_DISCLAIMER } from "@/lib/medicalCopy";
+import { downloadDefaultBackup } from "@/lib/backupDownload";
 import { sendDigestNow } from "@/lib/digest";
 import { useTheme } from "@/context/ThemeContext";
 import { pushStatus, enablePush, disablePush, isIOS, isStandalone, showLocalNotification, scheduleAllReminders } from "@/lib/push";
@@ -61,6 +65,8 @@ export default function Settings() {
   const [ai, setAi] = useState(null);
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentBusy, setConsentBusy] = useState(false);
   useEffect(() => { if (aiConfig && !ai) setAi(aiConfig); }, [aiConfig]); // eslint-disable-line
 
   useEffect(() => { pushStatus().then(setPush); }, []);
@@ -104,9 +110,39 @@ export default function Settings() {
     onError: () => toast.error("Could not save settings"),
   });
 
+  async function grantConsent() {
+    setConsentBusy(true);
+    try {
+      const saved = await updateAiConfig({ ...ai, ...grantAiConsentPatch() });
+      setAi(saved);
+      qc.invalidateQueries({ queryKey: ["aiConfig"] });
+      setConsentOpen(false);
+      toast.success("AI is on");
+    } catch {
+      toast.error("Could not turn AI on");
+    } finally {
+      setConsentBusy(false);
+    }
+  }
+
+  async function withdrawConsent() {
+    try {
+      const saved = await updateAiConfig(withdrawAiConsentPatch());
+      setAi((a) => ({ ...a, ...saved }));
+      qc.invalidateQueries({ queryKey: ["aiConfig"] });
+      toast.success("AI is off — no further AI requests will be sent");
+    } catch {
+      toast.error("Could not turn AI off");
+    }
+  }
+
   async function runTest() {
     setTesting(true);
     try {
+      if (!canUseAi(ai)) {
+        setConsentOpen(true);
+        return;
+      }
       await testConnection(ai);
       toast.success("Connection works — your key is valid");
     } catch (e) {
@@ -151,8 +187,7 @@ export default function Settings() {
   }
 
   async function doExport() {
-    const data = await exportData();
-    downloadJson(data, `meditrax-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    await downloadDefaultBackup();
     toast.success("Backup downloaded");
   }
 
@@ -244,6 +279,18 @@ export default function Settings() {
         {/* AI Assistant */}
         <div className="card-soft p-4 space-y-4">
           <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><p className="font-semibold">AI Assistant</p></div>
+          <div className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2.5">
+            <div>
+              <p className="text-sm font-medium">AI features</p>
+              <p className="text-xs text-muted-foreground">{hasAiConsent(ai) ? "On — requests go to OpenRouter with your key" : "Off until you review the disclosure and turn AI on"}</p>
+            </div>
+            <Switch
+              data-testid="ai-enable-switch"
+              checked={hasAiConsent(ai)}
+              onCheckedChange={(v) => { if (v) setConsentOpen(true); else withdrawConsent(); }}
+            />
+          </div>
+          <p className="text-[11px] text-muted-foreground -mt-2">Saving a key does not turn AI on. Chat, research, insights, suggested questions, and digests all wait for this switch.</p>
 
           {/* API key */}
           <div>
@@ -411,7 +458,7 @@ export default function Settings() {
                 <p className="text-[11px] text-muted-foreground">Last sent {new Date(ai.digest.last_generated_at).toLocaleString()}.</p>
               )}
               <div className="flex gap-3">
-                <Button variant="secondary" className="flex-1 h-11 rounded-xl" onClick={() => sendDigest.mutate()} disabled={sendDigest.isPending || !ai?.apiKeys?.openrouter} data-testid="digest-send-now-button">
+                <Button variant="secondary" className="flex-1 h-11 rounded-xl" onClick={() => sendDigest.mutate()} disabled={sendDigest.isPending || !canUseAi(ai)} data-testid="digest-send-now-button">
                   {sendDigest.isPending ? "Generating…" : <><Send className="h-4 w-4 mr-1" />Send a digest now</>}
                 </Button>
                 <Button className="flex-1 h-11 rounded-xl" onClick={() => saveAi.mutate()} disabled={saveAi.isPending || !ai} data-testid="digest-save-button">
@@ -582,7 +629,7 @@ export default function Settings() {
         {/* Disclaimer */}
         <div className="rounded-2xl bg-muted/50 border border-border p-4">
           <div className="flex items-center gap-2 mb-1"><ShieldCheck className="h-4 w-4 text-primary" /><p className="font-semibold text-sm">Medical disclaimer</p></div>
-          <p className="text-xs text-muted-foreground">Meditrax is for personal tracking and education only. It is not medical advice. Always consult a licensed clinician or pharmacist, and never change or stop a medication abruptly without professional guidance.</p>
+          <p className="text-xs text-muted-foreground">{MEDICAL_DEVICE_DISCLAIMER} {MEDICAL_CHANGE_REMINDER}</p>
           <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
             <Link to="/legal/privacy" className="text-xs text-primary underline underline-offset-2" data-testid="settings-privacy-link">Privacy Policy</Link>
             <Link to="/legal/terms" className="text-xs text-primary underline underline-offset-2" data-testid="settings-terms-link">Terms of Use</Link>
@@ -591,6 +638,7 @@ export default function Settings() {
         </div>
         <p className="text-center text-xs text-muted-foreground pb-2">Meditrax · offline-first · v2.0</p>
       </div>
+      <AiConsentDialog open={consentOpen} onOpenChange={setConsentOpen} onConfirm={grantConsent} confirming={consentBusy} />
     </div>
   );
 }

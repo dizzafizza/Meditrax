@@ -11,7 +11,7 @@ import { analyzeAll, SAFETY_COPY } from "@/lib/behavior";
 import { usageFrequency } from "@/lib/usageStats";
 import { unifyMoodEntries, moodDailySeries, moodTrend, dimensionSeries, MOOD_EMOJI } from "@/lib/moodAnalytics";
 import { buildInsightsPayload, generateOverviewInsights, getCachedOverview } from "@/lib/aiInsights";
-import { hasKey } from "@/lib/ai";
+import { canUseAi, hasKey } from "@/lib/ai";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BarChart3, Flame, CheckCircle2, Pill, Smile, ShieldAlert, Sparkles, RefreshCw, ChevronRight, TrendingUp, TrendingDown, Minus as MinusIcon, LifeBuoy } from "lucide-react";
@@ -102,6 +102,7 @@ function AiInsightsCard({ analytics, inventory, behaviorReport, mood, meds }) {
   const { data: cached } = useQuery({ queryKey: ["aiInsights", "overview"], queryFn: getCachedOverview });
   const qc = useQueryClient();
   const keyed = hasKey(aiConfig);
+  const aiReady = canUseAi(aiConfig);
 
   const refresh = useMutation({
     mutationFn: () => {
@@ -125,11 +126,11 @@ function AiInsightsCard({ analytics, inventory, behaviorReport, mood, meds }) {
     <div className="card-soft p-4" data-testid="ai-insights-card">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><p className="font-semibold">AI insights</p></div>
-        <Button size="sm" variant="secondary" className="rounded-xl" disabled={!keyed || refresh.isPending} onClick={() => refresh.mutate()} data-testid="ai-insights-refresh">
+        <Button size="sm" variant="secondary" className="rounded-xl" disabled={!aiReady || refresh.isPending} onClick={() => refresh.mutate()} data-testid="ai-insights-refresh">
           <RefreshCw className={cn("h-4 w-4 mr-1", refresh.isPending && "animate-spin")} />{refresh.isPending ? "Analyzing…" : "Refresh"}
         </Button>
       </div>
-      {!r && <p className="text-sm text-muted-foreground">{keyed ? "Tap Refresh for a personalized read on your adherence, mood, refills and usage patterns." : "Add an OpenRouter API key in Settings to enable AI insights. Everything else on this page works offline."}</p>}
+      {!r && <p className="text-sm text-muted-foreground">{aiReady ? "Tap Refresh for a personalized read on your adherence, mood, refills and usage patterns." : keyed ? "Turn AI on in Settings after reading the disclosure. A saved key alone does not send data." : "Add an OpenRouter API key and turn AI on in Settings to enable AI insights. Everything else on this page works offline."}</p>}
       {r && (
         <div className="space-y-2">
           {r.summary && <p className="text-sm">{r.summary}</p>}
@@ -271,7 +272,7 @@ function UsageFrequencyCard({ logs, meds }) {
           );
         })}
       </div>
-      <p className="text-[10px] text-muted-foreground mt-3">Descriptive only — not a diagnosis. A rising trend on a higher-risk medication is worth discussing with a clinician.</p>
+      <p className="text-[10px] text-muted-foreground mt-3">Descriptive only — not a diagnosis and not a recommendation to change how you take a medication. A rising trend is something you can discuss with a doctor or pharmacist.</p>
     </div>
   );
 }

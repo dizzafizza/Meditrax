@@ -16,7 +16,7 @@ if (!globalThis.crypto?.subtle) {
 
 const SAMPLE = {
   version: 2,
-  profiles: [{ id: "p1", name: "Me" }],
+  profiles: [{ id: "p1", name: "SampleProfile" }],
   profileData: { p1: { medications: [] } },
   aiConfig: { apiKeys: { openrouter: "sk-or-v1-encrypted-secret" } },
 };
@@ -28,7 +28,7 @@ describe("encrypted backup envelope", () => {
     expect(envelope.format).toBe(ENCRYPTED_BACKUP_FORMAT);
     const dumped = JSON.stringify(envelope);
     expect(dumped).not.toContain("sk-or-v1-encrypted-secret");
-    expect(dumped).not.toContain("Me");
+    expect(dumped).not.toContain("SampleProfile");
     const restored = await decryptBackup(envelope, "correct-horse");
     expect(restored).toEqual(SAMPLE);
   });

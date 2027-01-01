@@ -29,6 +29,7 @@ import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 import More from "@/pages/More";
 import Legal from "@/pages/Legal";
+import About from "@/pages/About";
 import PremiumGate from "@/components/PremiumGate";
 
 const queryClient = new QueryClient({
@@ -80,8 +81,12 @@ function App() {
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/more" element={<More />} />
+                    <Route path="/about" element={<About />} />
                     <Route path="/legal" element={<Legal />} />
                     <Route path="/legal/:doc" element={<Legal />} />
+                    <Route path="/privacy" element={<Legal doc="privacy" />} />
+                    <Route path="/terms" element={<Legal doc="terms" />} />
+                    <Route path="/disclaimer" element={<Legal doc="disclaimer" />} />
                     <Route path="*" element={<Today />} />
                   </Route>
                 </Routes>

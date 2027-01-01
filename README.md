@@ -2,7 +2,7 @@
 
 A calm, premium medication tracker — offline-first, privacy-first, and smart about
 inventory, adherence, mood, and medication risk. No account, no server, no tracking.
-Your data stays on your device.
+Your data stays on your device. Optional AI, once you turn it on, sends request data to OpenRouter with your own key.
 
 **Live app:** deployed via GitHub Pages (see [DEPLOY.md](DEPLOY.md)).
 
@@ -150,12 +150,16 @@ to configure.
 - Default backups never include API keys or other secrets. Restoring a default
   backup keeps a key already saved on the device. An optional password-encrypted
   backup (Web Crypto AES-GCM) can carry the key for a move to another device.
-- AI features are opt-in and require your own OpenRouter key; without one, every
-  deterministic feature (inventory, predictions, adherence, mood trends, behaviour
-  signals) still works fully offline.
-- Meditrax provides educational information only, not medical advice. See the in-app
-  **Medical Disclaimer** (More → Legal, or `/legal/disclaimer`) before making any
-  medication decisions.
+- AI features stay off until you turn AI on after the in-app disclosure. A saved
+  OpenRouter key alone does not send any request. Without AI, every deterministic
+  feature (inventory, predictions, adherence, mood trends, behaviour signals) still
+  works fully offline.
+- Meditrax is not a medical device and does not diagnose, treat, cure, or prevent
+  any medical condition. Talk to a doctor or pharmacist before changing any
+  medication. See the **Medical Disclaimer** (More → Legal, `/legal/disclaimer`,
+  or the public page `/disclaimer.html`).
+- Privacy Policy: in-app at `/legal/privacy`, public web page at
+  [https://meditrax.ca/privacy.html](https://meditrax.ca/privacy.html).
 
 ## Contributing
 

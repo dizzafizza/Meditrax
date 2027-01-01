@@ -35,11 +35,12 @@ export default function CyclicDosing() {
 
   return (
     <div>
-      <PageHeader title="Cyclic Dosing" subtitle="On/off cycles & drug holidays"
+      <PageHeader title="Cyclic Dosing" subtitle="Record on/off cycles you follow"
         right={<button onClick={() => setOpen(true)} data-testid="cyclic-create-button" className="pressable h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Plus className="h-5 w-5" /></button>} />
       <div className="px-4 space-y-3">
+        <p className="text-xs text-muted-foreground px-1">This page records on/off cycles you set up yourself. It does not recommend changing a schedule or dose. Talk to a doctor or pharmacist before changing any medication.</p>
         {plans.length === 0 ? (
-          <EmptyState icon={RefreshCw} title="No cycles yet" description="Create on/off schedules — useful for stimulant holidays or intermittent dosing."
+          <EmptyState icon={RefreshCw} title="No cycles yet" description="Record an on/off schedule you already follow. This does not recommend taking drug holidays or changing a medication."
             action={<Button onClick={() => setOpen(true)} className="rounded-xl"><Plus className="h-4 w-4 mr-1" />New cycle</Button>} />
         ) : plans.map((p) => {
           const total = (p.pattern || []).reduce((a, x) => a + x.duration, 0) || 1;

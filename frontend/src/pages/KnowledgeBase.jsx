@@ -7,7 +7,8 @@ import EmptyState from "@/components/EmptyState";
 import { RiskBadge } from "@/components/RiskBadge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { getKnowledge, getKnowledgeCategories, autofillMedication } from "@/lib/api";
+import { getKnowledge, getKnowledgeCategories, autofillMedication, getAiConfig } from "@/lib/api";
+import { canUseAi } from "@/lib/ai";
 import { CATEGORY_LABELS, depTone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Search, Sparkles, ChevronRight } from "lucide-react";
@@ -25,6 +26,8 @@ export default function KnowledgeBase() {
       if (!(await canUseFeature("aiKnowledge"))) {
         throw new Error("AI medication research is part of Premium. Unlock it in Settings.");
       }
+      const config = await getAiConfig();
+      if (!canUseAi(config)) throw new Error("Turn AI on in Settings after reading the disclosure.");
       return autofillMedication(q);
     },
     onSuccess: (res) => { toast.success(`Added ${res.medication.name} to the knowledge base`); navigate(`/knowledge/${res.medication.id}`); },

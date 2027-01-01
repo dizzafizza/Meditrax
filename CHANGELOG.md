@@ -15,6 +15,31 @@ Notable changes to Meditrax. Format loosely follows
 - **Offline licence verification** with a DEV/TEST Ed25519 public key only.
   No payment integration and no network calls.
 
+## 2027-01-01 — AI opt-in, public privacy policy, and tracking-only wording
+
+### Added
+- **Explicit AI consent.** No OpenRouter request is sent until the user turns AI
+  on after a disclosure covering prompts, included profile/medication/log data,
+  and likely processing outside Canada. Existing users who already saved a key
+  must consent once before any further call, including suggested questions and
+  digests. Turning AI off withdraws consent.
+- **Public legal pages.** Privacy Policy, Terms, and Medical Disclaimer are
+  available as normal HTML at `/privacy.html`, `/terms.html`, and
+  `/disclaimer.html`, as well as in the App.
+- **Onboarding and backup prompt.** First launch shows the medical disclaimer
+  and explains that data lives only on this device, with an export action.
+  Today and More also surface backup.
+
+### Changed
+- Privacy Policy now lists hosting, service-worker, and optional OpenRouter
+  requests; covers PIPEDA and BC PIPA, cross-border processing, consent and
+  withdrawal, deletion, backups, and breach handling. Privacy questions go to
+  GitHub Issues, with a note not to post personal health information there.
+  The policy also describes the separate Tally launch waitlist.
+- Taper, cyclic dosing, effects-curve, behaviour-signal, and AI prompt copy
+  describe tools the user sets up and records, rather than recommendations to
+  change doses, schedules, or treatment.
+
 ## 2027-01-01 — Backups no longer leak API keys
 
 ### Fixed

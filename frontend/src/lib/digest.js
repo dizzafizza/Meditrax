@@ -11,7 +11,7 @@ import { getAiConfig, updateAiConfig, getSettings, getMedications, getAnalytics,
 import { analyzeAll } from "./behavior";
 import { unifyMoodEntries, moodDailySeries, moodTrend } from "./moodAnalytics";
 import { buildDigestPayload, generateDigest } from "./aiInsights";
-import { hasKey, sessionId } from "./ai";
+import { canUseAi, sessionId } from "./ai";
 import { toleranceBand } from "./toleranceEngine";
 import { showLocalNotification, digestNotificationCopy, notificationsAreDetailed } from "./push";
 import { canUseFeature } from "./entitlement";
@@ -105,7 +105,7 @@ export async function maybeRunDigest() {
   try {
     if (!(await canUseFeature("aiDigest"))) return false;
     const config = await getAiConfig();
-    if (!hasKey(config) || !isDigestDue(config.digest)) return false;
+    if (!canUseAi(config) || !isDigestDue(config.digest)) return false;
     const { text } = await runDigest({ config });
     await deliverDigest(text);
     return true;
@@ -119,6 +119,7 @@ export async function maybeRunDigest() {
 // for the same period.
 export async function sendDigestNow(config) {
   if (!(await canUseFeature("aiDigest"))) throw new Error("AI Digest is part of Premium. Unlock it in Settings.");
+  if (!canUseAi(config)) throw new Error("AI is off until you review the disclosure and turn AI on.");
   const { text } = await runDigest({ config });
   await deliverDigest(text);
   return text;

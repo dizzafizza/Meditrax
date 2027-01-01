@@ -8,7 +8,7 @@ Safety, privacy, backups, reminders, and core logging stay free. Premium is conv
 
 **Free (always):** Today and dose logging (including undo/edit), medications, reminders, inventory and refill prediction, interaction and redose warnings, taper and cyclic *records the user sets up*, calendar, mood journal, deterministic Insights (adherence, mood, behaviour signals), curated knowledge base, vacation packing (stock/refill for travel), family profiles, health profile, export/import including encrypted backups, legal pages, theme and notification privacy.
 
-**Premium (proposed):** AI Assistant, AI Digest, AI insight narratives, AI knowledge research, capsule calculator, personalized active-effects curves and learned timing models. AI still requires the user’s OpenRouter key and consent; Premium does not sell hosted credits.
+**Premium (proposed):** AI Assistant, AI Digest, AI insight narratives, AI knowledge research, capsule calculator, personalized active-effects curves and learned timing models. AI still requires the user’s OpenRouter key and the in-app AI consent switch; Premium does not sell hosted credits.
 
 Taper, cyclic dosing, behaviour signals, and trip packing stay free because they support tracking and refill safety. Copy on every tier remains descriptive of records the user keeps.
 
@@ -34,10 +34,10 @@ Store rules: Apple **3.1.1** requires in-app purchase to unlock features and for
 
 ## Recommendation, refunds, privacy, open questions
 
-**Recommendation:** ship this flagged web verifier now with the flag **off**. When ready to charge, start at **CA$39** one-time (inside the CA$29–CA$49 test band), issue Ed25519 keys after payment, and leave safety/core free. Add Capacitor + IAP only when store listings are actually planned. Do not turn the flag on in GitHub Pages until issuance and a support contact exist.
+**Recommendation:** ship this flagged web verifier now with the flag **off**. When ready to charge, start at **CA$39** one-time (inside the CA$29–CA$49 test band), issue Ed25519 keys after payment, and leave safety/core free. Add Capacitor + IAP only when store listings are actually planned. Do not turn the flag on in GitHub Pages until issuance exists.
 
-**Refunds:** mobile refunds follow Apple/Google. Web: 14-day refund on request to the support contact; the buyer stops using the key. Fully offline keys cannot be revoked without a later denylist (which would add a network check). Accept limited leakage for v1.
+**Refunds:** mobile refunds follow Apple/Google. Web: 14-day refund on request via GitHub Issues (do not post health information); the buyer stops using the key. Fully offline keys cannot be revoked without a later denylist (which would add a network check). Accept limited leakage for v1.
 
 **Privacy:** licence verification is local. The stored key is not health data. A future checkout processor sees payment details, not medications or logs. Default health backups need not carry the licence; the buyer can paste the key again. No analytics.
 
-**Open questions:** final price in the test band; whether AI should be Premium given users already pay OpenRouter; one key per person vs per device; include the licence in backups or not; production key ceremony; stay PWA-only vs Capacitor timing; support email (still a placeholder on the legal PR).
+**Open questions:** final price in the test band; whether AI should be Premium given users already pay OpenRouter; one key per person vs per device; include the licence in backups or not; production key ceremony; stay PWA-only vs Capacitor timing.

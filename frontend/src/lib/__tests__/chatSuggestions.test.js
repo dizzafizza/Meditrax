@@ -19,11 +19,17 @@ import { generateChatSuggestions } from "../aiInsights";
 import { getChatSuggestions, FALLBACK_SUGGESTIONS } from "../chatSuggestions";
 
 describe("getChatSuggestions", () => {
-  const config = { apiKeys: { openrouter: "sk-test" } };
+  const config = { apiKeys: { openrouter: "sk-test" }, aiConsent: { granted: true, version: 1 } };
 
   beforeEach(() => {
     generateChatSuggestions.mockReset();
     generateChatSuggestions.mockResolvedValue(["How's my kratom tolerance?"]);
+  });
+
+  test("does not call the generator until AI consent is granted", async () => {
+    const result = await getChatSuggestions({ config: { apiKeys: { openrouter: "sk-test" } } });
+    expect(generateChatSuggestions).not.toHaveBeenCalled();
+    expect(result).toEqual(FALLBACK_SUGGESTIONS);
   });
 
   test("returns the model's suggestions on success", async () => {

@@ -36,7 +36,7 @@ export default function TaperDetail() {
   function exportPlan() {
     const lines = [`Meditrax taper plan — ${t.medication?.name || ""}`, `Method: ${t.method}`, `${t.initial_dose} → ${t.final_dose} ${t.unit} over ${t.total_days} days`, ""];
     steps.forEach((s) => lines.push(`Step ${s.step} (${s.date}): ${s.dose} ${t.unit}${s.reduction_pct ? `  (-${s.reduction_pct}%)` : ""}`));
-    lines.push("", "Not medical advice. Taper under clinician guidance.");
+    lines.push("", "Meditrax is not a medical device. This is a record of a schedule you entered, not a recommendation to change medication. Talk to a doctor or pharmacist before changing any medication.");
     const blob = new Blob([lines.join("\n")], { type: "text/plain" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `taper-${(t.medication?.name || "plan").toLowerCase()}.txt`; a.click();
   }
@@ -55,7 +55,7 @@ export default function TaperDetail() {
           <div className="flex items-center gap-3 mb-3">
             <MedColorDot color={t.medication?.color} size={44} />
             <div className="flex-1">
-              <p className="text-xs text-muted-foreground">Today&apos;s target dose</p>
+              <p className="text-xs text-muted-foreground">Dose recorded for today</p>
               <p className="font-display text-2xl font-semibold">{t.current_dose} <span className="text-base font-body text-muted-foreground">{t.unit}</span></p>
             </div>
             <div className="text-right"><p className="text-xs text-muted-foreground">Step</p><p className="font-semibold">{(t.current_step ?? 0) + 1}/{steps.length}</p></div>
