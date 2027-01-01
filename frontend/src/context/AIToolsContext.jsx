@@ -19,7 +19,7 @@ export const useAITools = () => useContext(AIToolsContext);
 const ROUTES = [
   "/", "/medications", "/calendar", "/insights", "/inventory", "/taper",
   "/cyclic", "/knowledge", "/assistant", "/effects", "/reminders",
-  "/profile", "/settings", "/more", "/legal",
+  "/profile", "/settings", "/more", "/legal", "/about",
 ];
 
 // OpenAI / OpenRouter compatible tool definitions.

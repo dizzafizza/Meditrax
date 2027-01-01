@@ -899,7 +899,7 @@ export function ToleranceNote({ tolerance, label = "Tolerance" }) {
           </p>
           <p>
             <span className="font-medium text-foreground">What it does not change.</span>{" "}
-            Predicted effect and the effects curve are measured against your own usual dose, which already carries this same tolerance — so it cancels out there and a usual dose still reads 100%. Tolerance is shown separately here because it&apos;s the part that changes what a given amount is worth.
+            Predicted effect and the effects curve are measured against your own usual logged dose, which already carries this same tolerance — so it cancels out there and a usual dose still reads 100%. Tolerance is a description of your logs, not a recommendation to change a dose.
           </p>
         </div>
       )}

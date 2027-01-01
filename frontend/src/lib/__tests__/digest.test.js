@@ -104,8 +104,15 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
     expect(completeText).not.toHaveBeenCalled();
   });
 
-  test("maybeRunDigest generates, delivers into the assistant chat, and stamps last_generated_at", async () => {
+  test("maybeRunDigest is a no-op with a saved key until AI consent is granted", async () => {
     await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, digest: { enabled: true, frequency: "daily", time: "00:00" } });
+    const ran = await maybeRunDigest();
+    expect(ran).toBe(false);
+    expect(completeText).not.toHaveBeenCalled();
+  });
+
+  test("maybeRunDigest generates, delivers into the assistant chat, and stamps last_generated_at", async () => {
+    await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, aiConsent: { granted: true, version: 1 }, digest: { enabled: true, frequency: "daily", time: "00:00" } });
     const ran = await maybeRunDigest();
     expect(ran).toBe(true);
     expect(completeText).toHaveBeenCalledTimes(1);
@@ -129,7 +136,7 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
   });
 
   test("a failed generation leaves last_generated_at untouched, so it's retried rather than skipped for the period", async () => {
-    await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, digest: { enabled: true, frequency: "daily", time: "00:00", last_generated_at: null } });
+    await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, aiConsent: { granted: true, version: 1 }, digest: { enabled: true, frequency: "daily", time: "00:00", last_generated_at: null } });
     completeText.mockRejectedValueOnce(new Error("network down"));
     expect(await maybeRunDigest()).toBe(false);
     const cfg = await db.getAiConfig();
@@ -137,7 +144,7 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
   });
 
   test("sendDigestNow bypasses the due-check but still stamps last_generated_at", async () => {
-    const config = await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, digest: { enabled: false } }); // disabled -- a manual test-send should still work
+    const config = await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, aiConsent: { granted: true, version: 1 }, digest: { enabled: false } }); // disabled -- a manual test-send should still work
     const text = await sendDigestNow(config);
     expect(text).toContain("doing great");
     const cfg = await db.getAiConfig();
@@ -159,7 +166,7 @@ describe("runDigest / maybeRunDigest / sendDigestNow", () => {
 
   test("digest notification includes the summary line only after detailed notifications are opted in", async () => {
     await db.updateSettings({ notifications: { detailed: true } });
-    const config = await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, digest: { enabled: false } });
+    const config = await db.updateAiConfig({ apiKeys: { openrouter: "sk-test" }, aiConsent: { granted: true, version: 1 }, digest: { enabled: false } });
     await sendDigestNow(config);
     expect(showLocalNotification).toHaveBeenCalledWith(
       "Meditrax digest",
