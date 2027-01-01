@@ -55,6 +55,12 @@ so asset paths resolve correctly under the repo subpath.
 
 - Visit the deployed URL. Deep links (e.g. `/medications`) work thanks to the
   `404.html` SPA fallback the workflow generates from `index.html`.
+- The launch landing page is `/welcome` (`welcome.html` in `frontend/public`).
+  The installed app start URL stays `/`, so opening the home-screen app still
+  lands on Today. To change the waitlist form, edit
+  `data-waitlist-form-url` on `<html>` in `frontend/public/welcome.html`.
+  Leave that attribute empty to hide the waitlist buttons and the Waitlist
+  CTA section.
 - On iPhone: Safari → Share → **Add to Home Screen**, open the installed app, then
   enable notifications in **Settings** inside Meditrax.
 - Confirm the app works fully offline: add a medication, log a dose, close the tab,

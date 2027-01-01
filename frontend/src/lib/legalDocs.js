@@ -32,8 +32,9 @@ export const LEGAL_DOCS = {
         h: "Launch waitlist",
         p: [
           "The launch waitlist is a separate form hosted by Tally (tally.so). It is not part of the App, and the App does not send waitlist data.",
-          "The form collects an email address, plus any optional fields the person chooses to fill in. That information is used only to tell them about Meditrax's launch and updates.",
-          `Waitlist entries are deleted on request. Ask through the GitHub Issues contact route at ${ISSUES_URL}, or reply to any waitlist email. ${ISSUES_PRIVACY_NOTE}`,
+          "The form collects an email address, optional first name, audience, and general tracking categories (not health records). Signups are stored by Tally (tally.so) and used only for launch news and updates.",
+          "To delete a signup, reply to any Meditrax update email from the signup address. The signup is deleted within 30 days. Deletion is manual.",
+          `GitHub Issues remain the general contact route at ${ISSUES_URL}. ${ISSUES_PRIVACY_NOTE}`,
         ],
       },
       {
@@ -74,9 +75,9 @@ export const LEGAL_DOCS = {
         p: [
           "If the Personal Information Protection and Electronic Documents Act (PIPEDA) or British Columbia's Personal Information Protection Act (BC PIPA) applies to the operator of Meditrax, this policy is intended to meet those laws' openness, consent, and access principles for the limited processing the operator can actually perform.",
           `Accountability. The operator is accountable for this policy and for the App's design. Contact: open a GitHub Issue at ${ISSUES_URL}. ${ISSUES_PRIVACY_NOTE}`,
-          "Identifying purposes. Hosting delivers the App. Optional AI sends request data to OpenRouter and a model provider so the feature you turned on can run. Local storage keeps the tracker working on your device. The separate Tally waitlist collects an email address, plus optional fields the person chooses to fill in, only to send launch and update notices.",
+          "Identifying purposes. Hosting delivers the App. Optional AI sends request data to OpenRouter and a model provider so the feature you turned on can run. Local storage keeps the tracker working on your device. The separate Tally waitlist collects an email address, optional first name, audience, and general tracking categories (not health records), only for launch news and updates.",
           "Consent. Using the App stores data on your device. AI processing requires a separate, informed opt-in. You may refuse AI and still use the tracker. You may withdraw AI consent later. Joining the waitlist is optional and separate from using the App.",
-          "Limiting collection, use, disclosure, and retention. The operator does not collect App health records onto a Meditrax server. AI requests send only what that feature needs, and only after consent. Local data remains until you delete it or clear site data. Waitlist entries are kept only to send launch and update notices, and are deleted on request.",
+          "Limiting collection, use, disclosure, and retention. The operator does not collect App health records onto a Meditrax server. AI requests send only what that feature needs, and only after consent. Local data remains until you delete it or clear site data. Waitlist entries are kept only for launch news and updates. To delete a signup, reply to any Meditrax update email from the signup address; it is deleted within 30 days. Deletion is manual.",
           "Accuracy. You can edit records in the App.",
           "Safeguards. Health data stays on your device. The site uses HTTPS from the host. You are responsible for securing the device and any backup files you create.",
           "Openness. This policy is published as a normal web page at https://meditrax.ca/privacy.html and in the App.",
