@@ -287,7 +287,7 @@ export default function Settings() {
             <div className="flex items-center gap-2"><CalendarClock className="h-4 w-4 text-primary" /><p className="font-semibold">AI Digest</p></div>
             <Switch data-testid="digest-enable-switch" checked={!!ai?.digest?.enabled} onCheckedChange={(v) => setDigest({ enabled: v })} />
           </div>
-          <p className="text-xs text-muted-foreground -mt-2">A proactive summary of adherence, refills, mood, and effects/tolerance trends, sent as a message from the assistant. Generated the next time you open the app after the scheduled time — this is a client-only app, so it can't run in the background.</p>
+          <p className="text-xs text-muted-foreground -mt-2">A proactive summary of adherence, refills, mood, and effects/tolerance trends, sent as a message from the assistant. Generated the next time you open the app after the scheduled time — this is a client-only app, so it can&apos;t run in the background.</p>
           {ai?.digest?.enabled && (
             <>
               <div className="grid grid-cols-2 gap-3">

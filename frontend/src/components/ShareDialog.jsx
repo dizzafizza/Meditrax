@@ -19,7 +19,7 @@ export default function ShareDialog({ open, onOpenChange, filename = "meditrax.p
       const result = await shareNode(cardRef.current, { filename, title });
       if (result === "downloaded") toast.success("Image saved to your device");
       else if (result === "shared") toast.success("Shared");
-    } catch (e) {
+    } catch {
       toast.error("Couldn't generate the image");
     } finally {
       setBusy(false);

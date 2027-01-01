@@ -342,7 +342,6 @@ export function doseResponse(ratio, { hill = 1.2, typicalFraction = 0.6 } = {}) 
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const round1 = (x) => Math.round(x * 10) / 10;
-const round2 = (x) => Math.round(x * 100) / 100;
 const normalizeName = (s) => String(s ?? "").trim().toLowerCase();
 
 // The substance-specific profile for a medication, or null to fall back to

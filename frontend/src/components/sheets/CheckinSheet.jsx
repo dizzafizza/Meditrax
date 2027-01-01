@@ -65,7 +65,7 @@ export default function CheckinSheet() {
       invalidate();
       toast.success(editEntry ? "Check-in updated" : "Check-in saved");
       ui.closeCheckin();
-      if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore unsupported vibration */ }
     },
     onError: (err) => toast.error(err?.message || "Could not save check-in"),
   });

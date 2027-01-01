@@ -1,4 +1,4 @@
-import { format, parseISO, isToday, isYesterday, differenceInMinutes } from "date-fns";
+import { format, parseISO, isToday, isYesterday } from "date-fns";
 
 export const MED_COLORS = [
   "#2A767B", "#3E8E7E", "#E08A3C", "#3E7CB1", "#C2553B",

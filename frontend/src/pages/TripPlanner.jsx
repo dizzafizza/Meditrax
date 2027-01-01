@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { planTrip } from "@/lib/api";
 import { localDateStr, addDaysStr, parseLocalDate } from "@/lib/dates";
 import { fmtDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { Luggage, MinusCircle, PlusCircle, AlertTriangle, CheckCircle2, HelpCircle, Copy, TrendingDown } from "lucide-react";
 
 // Human unit label: "capsules" for a capsule med, the inventory unit otherwise.

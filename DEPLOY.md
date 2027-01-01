@@ -13,8 +13,10 @@ key in Settings.
 
 ## 1. Push to GitHub
 
-The repo already ships `.github/workflows/deploy-pages.yml`, which builds the React
-app in `frontend/` and publishes it to GitHub Pages on every push to `main`.
+The repo already ships `.github/workflows/deploy-pages.yml`, which lints, tests,
+and builds the React app in `frontend/` and publishes it to GitHub Pages on every
+push to `main`. The deploy stops if lint or tests fail. Pull requests run the
+same lint, test, and build checks via `.github/workflows/ci.yml`.
 
 ## 2. Enable GitHub Pages
 
