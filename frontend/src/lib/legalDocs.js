@@ -2,16 +2,14 @@ import { MEDICAL_CHANGE_REMINDER, MEDICAL_DEVICE_DISCLAIMER } from "./medicalCop
 
 export const EFFECTIVE_DATE = "January 1, 2027";
 
-// Clearly marked placeholder — do not invent a real address. A human must
-// replace this before launch copy that promises a support contact.
-export const CONTACT_PLACEHOLDER =
-  "[PLACEHOLDER: business contact / support email — add before launch]";
-
 export const PUBLIC_PRIVACY_URL = "/privacy.html";
 export const PUBLIC_TERMS_URL = "/terms.html";
 export const PUBLIC_DISCLAIMER_URL = "/disclaimer.html";
 
 export const REPO_URL = "https://github.com/dizzafizza/Meditrax";
+export const ISSUES_URL = "https://github.com/dizzafizza/Meditrax/issues";
+export const ISSUES_PRIVACY_NOTE =
+  "GitHub Issues are public. Do not post personal health information, medication lists, dose logs, API keys, or other private details.";
 
 export const LEGAL_DOCS = {
   privacy: {
@@ -21,7 +19,7 @@ export const LEGAL_DOCS = {
         h: "Who this policy covers",
         p: [
           "This Privacy Policy describes how Meditrax (the \"App\"), available at meditrax.ca, handles information. Meditrax is a privacy-first, offline-first medication tracker. There is no user account and no Meditrax-operated application server. Health records you enter are stored on your device.",
-          `Questions about this policy can be sent to ${CONTACT_PLACEHOLDER}. Until that address is published, you can also open an issue at ${REPO_URL}.`,
+          `Questions about this policy can be raised by opening a GitHub Issue at ${ISSUES_URL}. ${ISSUES_PRIVACY_NOTE}`,
         ],
       },
       {
@@ -67,7 +65,7 @@ export const LEGAL_DOCS = {
         h: "PIPEDA and British Columbia PIPA",
         p: [
           "If the Personal Information Protection and Electronic Documents Act (PIPEDA) or British Columbia's Personal Information Protection Act (BC PIPA) applies to the operator of Meditrax, this policy is intended to meet those laws' openness, consent, and access principles for the limited processing the operator can actually perform.",
-          "Accountability. The operator is accountable for this policy and for the App's design. Contact: " + CONTACT_PLACEHOLDER + ".",
+          `Accountability. The operator is accountable for this policy and for the App's design. Contact: open a GitHub Issue at ${ISSUES_URL}. ${ISSUES_PRIVACY_NOTE}`,
           "Identifying purposes. Hosting delivers the App. Optional AI sends request data to OpenRouter and a model provider so the feature you turned on can run. Local storage keeps the tracker working on your device.",
           "Consent. Using the App stores data on your device. AI processing requires a separate, informed opt-in. You may refuse AI and still use the tracker. You may withdraw AI consent later.",
           "Limiting collection, use, disclosure, and retention. The operator does not collect your health records onto a Meditrax server. AI requests send only what that feature needs, and only after consent. Local data remains until you delete it or clear site data.",
@@ -75,7 +73,7 @@ export const LEGAL_DOCS = {
           "Safeguards. Health data stays on your device. The site uses HTTPS from the host. You are responsible for securing the device and any backup files you create.",
           "Openness. This policy is published as a normal web page at https://meditrax.ca/privacy.html and in the App.",
           "Access and correction. You already hold the copy of your App data. Export gives you a machine-readable copy. Edit records in the App. There is no separate server copy for the operator to retrieve.",
-          "Challenging compliance. Contact " + CONTACT_PLACEHOLDER + ". You may also contact the Office of the Privacy Commissioner of Canada or, in British Columbia, the Office of the Information and Privacy Commissioner for British Columbia.",
+          `Challenging compliance. Open a GitHub Issue at ${ISSUES_URL}. ${ISSUES_PRIVACY_NOTE} You may also contact the Office of the Privacy Commissioner of Canada or, in British Columbia, the Office of the Information and Privacy Commissioner for British Columbia.`,
         ],
       },
       {
@@ -111,7 +109,7 @@ export const LEGAL_DOCS = {
       {
         h: "Breach handling",
         p: [
-          "The operator does not keep a server-side copy of your medications or logs, so a compromise of a Meditrax database is not part of this architecture. If the public website or hosting account were compromised, the risk would be to the App files themselves, not to a store of user health records. If you turn AI on, a breach at OpenRouter or a model provider would be handled under their incident processes; contact " + CONTACT_PLACEHOLDER + " if you need help understanding what the App sends. If you believe your device or a backup file was exposed, treat that as a local incident: revoke the OpenRouter key if it was included, and consider whether anyone else could open the device or file.",
+          `The operator does not keep a server-side copy of your medications or logs, so a compromise of a Meditrax database is not part of this architecture. If the public website or hosting account were compromised, the risk would be to the App files themselves, not to a store of user health records. If you turn AI on, a breach at OpenRouter or a model provider would be handled under their incident processes; open a GitHub Issue at ${ISSUES_URL} if you need help understanding what the App sends. ${ISSUES_PRIVACY_NOTE} If you believe your device or a backup file was exposed, treat that as a local incident: revoke the OpenRouter key if it was included, and consider whether anyone else could open the device or file.`,
         ],
       },
       {

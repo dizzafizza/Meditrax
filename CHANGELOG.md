@@ -21,8 +21,8 @@ Notable changes to Meditrax. Format loosely follows
 ### Changed
 - Privacy Policy now lists hosting, service-worker, and optional OpenRouter
   requests; covers PIPEDA and BC PIPA, cross-border processing, consent and
-  withdrawal, deletion, backups, and breach handling; and uses a clearly marked
-  contact-email placeholder.
+  withdrawal, deletion, backups, and breach handling. Privacy questions go to
+  GitHub Issues, with a note not to post personal health information there.
 - Taper, cyclic dosing, effects-curve, behaviour-signal, and AI prompt copy
   describe tools the user sets up and records, rather than recommendations to
   change doses, schedules, or treatment.

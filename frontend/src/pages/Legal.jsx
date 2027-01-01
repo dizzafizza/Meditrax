@@ -1,7 +1,7 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import { ShieldCheck, FileText, Stethoscope } from "lucide-react";
-import { EFFECTIVE_DATE, LEGAL_DOCS, PUBLIC_DISCLAIMER_URL, PUBLIC_PRIVACY_URL, PUBLIC_TERMS_URL } from "@/lib/legalDocs";
+import { EFFECTIVE_DATE, ISSUES_PRIVACY_NOTE, ISSUES_URL, LEGAL_DOCS, PUBLIC_DISCLAIMER_URL, PUBLIC_PRIVACY_URL, PUBLIC_TERMS_URL } from "@/lib/legalDocs";
 import { MEDICAL_CHANGE_REMINDER, MEDICAL_DEVICE_DISCLAIMER } from "@/lib/medicalCopy";
 
 const ICONS = { privacy: ShieldCheck, terms: FileText, disclaimer: Stethoscope };
@@ -30,6 +30,15 @@ export default function Legal({ doc: docProp }) {
             <a href={PUBLIC_URLS[doc]} className="text-xs text-primary underline underline-offset-2" data-testid={`legal-public-${doc}`}>
               Open this document as a public web page
             </a>
+            {doc === "privacy" && (
+              <p className="text-xs text-muted-foreground">
+                Privacy questions:{" "}
+                <a href={ISSUES_URL} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2" data-testid="legal-issues-link">
+                  GitHub Issues
+                </a>
+                . {ISSUES_PRIVACY_NOTE}
+              </p>
+            )}
           </div>
         </div>
 

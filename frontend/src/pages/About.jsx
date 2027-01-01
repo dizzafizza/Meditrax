@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { MEDICAL_CHANGE_REMINDER, MEDICAL_DEVICE_DISCLAIMER } from "@/lib/medicalCopy";
+import { ISSUES_PRIVACY_NOTE, ISSUES_URL } from "@/lib/legalDocs";
 import { downloadDefaultBackup } from "@/lib/backupDownload";
 import { toast } from "sonner";
 import { Download, ShieldCheck, Stethoscope } from "lucide-react";
@@ -41,7 +42,9 @@ export default function About() {
           <Link to="/legal/privacy" className="text-xs rounded-full border border-border px-3 py-1.5 text-primary">Privacy Policy</Link>
           <a href="/privacy.html" className="text-xs rounded-full border border-border px-3 py-1.5 text-primary">Public privacy page</a>
           <Link to="/legal/terms" className="text-xs rounded-full border border-border px-3 py-1.5 text-primary">Terms of Use</Link>
+          <a href={ISSUES_URL} target="_blank" rel="noreferrer" className="text-xs rounded-full border border-border px-3 py-1.5 text-primary" data-testid="about-issues-link">GitHub Issues</a>
         </div>
+        <p className="text-xs text-muted-foreground">{ISSUES_PRIVACY_NOTE}</p>
       </div>
     </div>
   );

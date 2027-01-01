@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { LEGAL_DOCS, CONTACT_PLACEHOLDER, EFFECTIVE_DATE } from "../legalDocs";
+import { LEGAL_DOCS, ISSUES_URL, ISSUES_PRIVACY_NOTE, EFFECTIVE_DATE } from "../legalDocs";
 import { MEDICAL_DEVICE_DISCLAIMER, MEDICAL_CHANGE_REMINDER } from "../medicalCopy";
 
 const privacyHtml = fs.readFileSync(path.join(__dirname, "../../../public/privacy.html"), "utf8");
@@ -31,10 +31,18 @@ describe("privacy policy accuracy", () => {
     expect(text).toMatch(/outside Canada/);
   });
 
-  test("uses a clearly marked contact placeholder", () => {
-    expect(CONTACT_PLACEHOLDER).toMatch(/PLACEHOLDER/);
-    expect(text).toContain(CONTACT_PLACEHOLDER);
-    expect(privacyHtml).toContain(CONTACT_PLACEHOLDER);
+  test("uses GitHub Issues as the contact route and warns against posting health information", () => {
+    expect(text).toContain(ISSUES_URL);
+    expect(text).toContain(ISSUES_PRIVACY_NOTE);
+    expect(privacyHtml).toContain(ISSUES_URL);
+    expect(privacyHtml).toContain("Do not post personal health information");
+    expect(text).not.toMatch(/PLACEHOLDER/);
+    expect(privacyHtml).not.toMatch(/PLACEHOLDER/);
+    expect(text).not.toMatch(/support email/i);
+    expect(privacyHtml).not.toMatch(/support email/i);
+    expect(text).not.toMatch(/mailto:/i);
+    expect(privacyHtml).not.toMatch(/mailto:/i);
+    expect(text).toMatch(/likely to process request data outside Canada, commonly in the United States/);
   });
 
   test("public privacy page is a normal HTML document", () => {
